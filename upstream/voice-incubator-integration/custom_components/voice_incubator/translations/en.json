@@ -1,0 +1,72 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Voice Incubator",
+        "description": "Adds the voice_incubator app's satellites as devices, with their timers."
+      }
+    },
+    "abort": {
+      "single_instance_allowed": "Voice Incubator is already set up."
+    }
+  },
+  "exceptions": {
+    "app_not_connected": {
+      "message": "The Voice Incubator app is not connected to Home Assistant."
+    }
+  },
+  "triggers": {
+    "timer_cancelled": {
+      "description": "Triggers when a timer is cancelled on a timer list. Use the Timer list trigger instead: this one goes in a later release.",
+      "name": "Timer cancelled (old name)"
+    },
+    "timer_created": {
+      "description": "Triggers when a timer is created on a timer list. Use the Timer list trigger instead: this one goes in a later release.",
+      "name": "Timer created (old name)"
+    },
+    "timer_finished": {
+      "description": "Triggers when a timer finishes on a timer list. Use the Timer list trigger instead: this one goes in a later release.",
+      "name": "Timer finished (old name)"
+    },
+    "timer_paused": {
+      "description": "Triggers when a timer is paused on a timer list. Use the Timer list trigger instead: this one goes in a later release.",
+      "name": "Timer paused (old name)"
+    },
+    "timer_time_changed": {
+      "description": "Triggers when time is added to or subtracted from a timer on a timer list. Use the Timer list trigger instead: this one goes in a later release.",
+      "name": "Timer time changed (old name)"
+    },
+    "timer_unpaused": {
+      "description": "Triggers when a timer is resumed on a timer list. Use the Timer list trigger instead: this one goes in a later release.",
+      "name": "Timer resumed (old name)"
+    }
+  },
+  "services": {
+    "ask_question": {
+      "name": "Ask question",
+      "description": "Has a Voice Incubator satellite ask a question and listen for the reply without a wake word. Returns the matched answer's id, what was heard, and any slots.",
+      "fields": {
+        "device_id": {
+          "name": "Satellite",
+          "description": "The Voice Incubator satellite to ask."
+        },
+        "question": {
+          "name": "Question",
+          "description": "What the satellite says before it listens."
+        },
+        "answers": {
+          "name": "Answers",
+          "description": "Possible answers: each an id and the sentences (hassil templates) that mean it."
+        },
+        "preannounce": {
+          "name": "Preannounce",
+          "description": "Play a chime before the question."
+        },
+        "timeout": {
+          "name": "Timeout",
+          "description": "How long to wait for a reply, in seconds."
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,4277 @@
+{
+ "revision": "5041a7a49ae5b3a0f30e6837769eb03fdbb231bd",
+ "regions": {
+  "de_DE": "German (Germany)",
+  "en_GB": "British English",
+  "en_US": "US English",
+  "es_AR": "Spanish (Argentina)",
+  "es_ES": "Spanish (Spain)",
+  "es_MX": "Spanish (Mexico)",
+  "fr_FR": "French (France)",
+  "it_IT": "Italian (Italy)",
+  "nl_BE": "Dutch (Belgium)",
+  "nl_NL": "Dutch (Netherlands)",
+  "pl_PL": "Polish (Poland)",
+  "ru_RU": "Russian (Russia)",
+  "uk_UA": "Ukrainian (Ukraine)"
+ },
+ "voices": {
+  "de_DE-eva_k-x_low": {
+   "name": "eva_k",
+   "language": "de_DE",
+   "quality": "x_low",
+   "speakers": [],
+   "files": {
+    "de/de_DE/eva_k/x_low/de_DE-eva_k-x_low.onnx": [
+     20628813,
+     "51bfc52a58282c2e4fc01ae66567a708"
+    ],
+    "de/de_DE/eva_k/x_low/de_DE-eva_k-x_low.onnx.json": [
+     4158,
+     "2034ba7a991ac47d911c98ee4844fc90"
+    ],
+    "de/de_DE/eva_k/x_low/MODEL_CARD": [
+     246,
+     "02b01f3d47b2798ece347b2c7e94c9e9"
+    ]
+   }
+  },
+  "de_DE-karlsson-low": {
+   "name": "karlsson",
+   "language": "de_DE",
+   "quality": "low",
+   "speakers": [],
+   "files": {
+    "de/de_DE/karlsson/low/de_DE-karlsson-low.onnx": [
+     63104526,
+     "c94b5b8e8c7147b4b2c4a19ca5a3c41b"
+    ],
+    "de/de_DE/karlsson/low/de_DE-karlsson-low.onnx.json": [
+     4159,
+     "34efeb531752d0a71ef52eb46600d7bd"
+    ],
+    "de/de_DE/karlsson/low/MODEL_CARD": [
+     289,
+     "6e2f3eec10cf7fceb0b68b67eccd06a4"
+    ]
+   }
+  },
+  "de_DE-kerstin-low": {
+   "name": "kerstin",
+   "language": "de_DE",
+   "quality": "low",
+   "speakers": [],
+   "files": {
+    "de/de_DE/kerstin/low/de_DE-kerstin-low.onnx": [
+     63104526,
+     "1d5e5788cfddb04cbb34418f2841931e"
+    ],
+    "de/de_DE/kerstin/low/de_DE-kerstin-low.onnx.json": [
+     4158,
+     "a96995af6c1c5b37ed3d62b5107e1d9a"
+    ],
+    "de/de_DE/kerstin/low/MODEL_CARD": [
+     272,
+     "69ec1bc99fc7e19c9ddcdf712920a6c7"
+    ]
+   }
+  },
+  "de_DE-mls-medium": {
+   "name": "mls",
+   "language": "de_DE",
+   "quality": "medium",
+   "speakers": [
+    "2422",
+    "4536",
+    "2037",
+    "9565",
+    "10148",
+    "6507",
+    "5055",
+    "3503",
+    "252",
+    "9132",
+    "3990",
+    "5753",
+    "5424",
+    "2602",
+    "4174",
+    "3885",
+    "12415",
+    "8470",
+    "11927",
+    "9639",
+    "3494",
+    "2946",
+    "5283",
+    "4533",
+    "2497",
+    "12275",
+    "1649",
+    "146",
+    "8337",
+    "4542",
+    "589",
+    "1998",
+    "3797",
+    "5244",
+    "7328",
+    "7998",
+    "10179",
+    "9610",
+    "20",
+    "253",
+    "12899",
+    "7194",
+    "3759",
+    "2677",
+    "6719",
+    "1897",
+    "11990",
+    "6880",
+    "19",
+    "9515",
+    "327",
+    "3244",
+    "5324",
+    "2234",
+    "3124",
+    "2043",
+    "143",
+    "8139",
+    "9646",
+    "8659",
+    "9538",
+    "989",
+    "5405",
+    "10087",
+    "8294",
+    "4396",
+    "1474",
+    "139",
+    "136",
+    "10791",
+    "7242",
+    "3631",
+    "9908",
+    "7906",
+    "1171",
+    "7479",
+    "5632",
+    "3731",
+    "4650",
+    "135",
+    "145",
+    "137",
+    "1757",
+    "91",
+    "9514",
+    "13494",
+    "1946",
+    "3277",
+    "5595",
+    "278",
+    "7120",
+    "7406",
+    "11695",
+    "1593",
+    "3862",
+    "138",
+    "141",
+    "9948",
+    "1163",
+    "1054",
+    "1844",
+    "4911",
+    "7261",
+    "8223",
+    "7624",
+    "144",
+    "13871",
+    "2974",
+    "5934",
+    "7002",
+    "8769",
+    "3363",
+    "3040",
+    "6067",
+    "9494",
+    "8743",
+    "13255",
+    "1660",
+    "3588",
+    "4748",
+    "8450",
+    "5295",
+    "4705",
+    "8125",
+    "7272",
+    "7320",
+    "1874",
+    "1262",
+    "10870",
+    "12379",
+    "4463",
+    "10349",
+    "2252",
+    "8325",
+    "3052",
+    "4001",
+    "7456",
+    "140",
+    "4739",
+    "11299",
+    "4730",
+    "6659",
+    "2034",
+    "2732",
+    "2158",
+    "3698",
+    "5675",
+    "6315",
+    "10904",
+    "7202",
+    "11480",
+    "10625",
+    "11546",
+    "4576",
+    "4512",
+    "8634",
+    "13626",
+    "1613",
+    "287",
+    "9207",
+    "6982",
+    "1724",
+    "10191",
+    "1091",
+    "2909",
+    "1965",
+    "2506",
+    "4414",
+    "5764",
+    "12776",
+    "1033",
+    "13726",
+    "2314",
+    "6826",
+    "9706",
+    "8427",
+    "9168",
+    "9287",
+    "6905",
+    "4153",
+    "3330",
+    "2859",
+    "5406",
+    "2840",
+    "1920",
+    "9241",
+    "10163",
+    "8305",
+    "12461",
+    "3276",
+    "11413",
+    "10536",
+    "10614",
+    "7579",
+    "8675",
+    "7483",
+    "7270",
+    "8704",
+    "4468",
+    "6611",
+    "11497",
+    "11772",
+    "2792",
+    "11481",
+    "10162",
+    "10819",
+    "8732",
+    "11328",
+    "11920",
+    "6646",
+    "7486",
+    "11870",
+    "12417",
+    "10364",
+    "6117",
+    "6448",
+    "10433",
+    "7515",
+    "5823",
+    "8567",
+    "10947",
+    "11869",
+    "12335",
+    "12500",
+    "13755",
+    "7006",
+    "3685",
+    "5819",
+    "9353",
+    "11355",
+    "12174",
+    "7150",
+    "6952",
+    "11987",
+    "3995",
+    "7449"
+   ],
+   "files": {
+    "de/de_DE/mls/medium/de_DE-mls-medium.onnx": [
+     76961079,
+     "bb543a8e82b95993cdd2199a0049623b"
+    ],
+    "de/de_DE/mls/medium/de_DE-mls-medium.onnx.json": [
+     8948,
+     "3fb96c627820ac38cff6e8c3ac0e4aa0"
+    ],
+    "de/de_DE/mls/medium/MODEL_CARD": [
+     223,
+     "e32e1746dddda1336c1b6725afa6251d"
+    ]
+   }
+  },
+  "de_DE-pavoque-low": {
+   "name": "pavoque",
+   "language": "de_DE",
+   "quality": "low",
+   "speakers": [],
+   "files": {
+    "de/de_DE/pavoque/low/de_DE-pavoque-low.onnx": [
+     63104526,
+     "bc37dccbad87fd65c8501c412c0c31ca"
+    ],
+    "de/de_DE/pavoque/low/de_DE-pavoque-low.onnx.json": [
+     4158,
+     "424d4f2132ea6d9b7c92f8a19e752ca3"
+    ],
+    "de/de_DE/pavoque/low/MODEL_CARD": [
+     309,
+     "e0aacaf7b834938c4e3ad1fb3f68ef87"
+    ]
+   }
+  },
+  "de_DE-ramona-low": {
+   "name": "ramona",
+   "language": "de_DE",
+   "quality": "low",
+   "speakers": [],
+   "files": {
+    "de/de_DE/ramona/low/de_DE-ramona-low.onnx": [
+     63104526,
+     "b4aaf3673170a0d96519cdc992c23fda"
+    ],
+    "de/de_DE/ramona/low/de_DE-ramona-low.onnx.json": [
+     4157,
+     "d61011961f01f349331b1a1b1b0ca58a"
+    ],
+    "de/de_DE/ramona/low/MODEL_CARD": [
+     255,
+     "c970992423b5fc7a26340a9363e15952"
+    ]
+   }
+  },
+  "de_DE-thorsten-high": {
+   "name": "thorsten",
+   "language": "de_DE",
+   "quality": "high",
+   "speakers": [],
+   "files": {
+    "de/de_DE/thorsten/high/de_DE-thorsten-high.onnx": [
+     113895201,
+     "256505fe58fb8b9d6ed78b83f6b8a9d2"
+    ],
+    "de/de_DE/thorsten/high/de_DE-thorsten-high.onnx.json": [
+     4875,
+     "e81686e00a9d825e2488ead660bec6fd"
+    ],
+    "de/de_DE/thorsten/high/MODEL_CARD": [
+     279,
+     "19da09a2681bb31bce0f12fc16bd7033"
+    ]
+   }
+  },
+  "de_DE-thorsten-low": {
+   "name": "thorsten",
+   "language": "de_DE",
+   "quality": "low",
+   "speakers": [],
+   "files": {
+    "de/de_DE/thorsten/low/de_DE-thorsten-low.onnx": [
+     63104526,
+     "c06eb96aceb61895fcb09ffc30eef60b"
+    ],
+    "de/de_DE/thorsten/low/de_DE-thorsten-low.onnx.json": [
+     4159,
+     "c4a38327b98f25524128def8190e8ca0"
+    ],
+    "de/de_DE/thorsten/low/MODEL_CARD": [
+     274,
+     "203f58b93f0372564e745f1e05ea47bb"
+    ]
+   }
+  },
+  "de_DE-thorsten-medium": {
+   "name": "thorsten",
+   "language": "de_DE",
+   "quality": "medium",
+   "speakers": [],
+   "files": {
+    "de/de_DE/thorsten/medium/de_DE-thorsten-medium.onnx": [
+     63201294,
+     "a129b00fb3078df43c96bab6c94535c0"
+    ],
+    "de/de_DE/thorsten/medium/de_DE-thorsten-medium.onnx.json": [
+     4819,
+     "843a7bd7272724f750534dd5a26d1aad"
+    ],
+    "de/de_DE/thorsten/medium/MODEL_CARD": [
+     285,
+     "e84cf8b09957fccceb068a3c1664d0f3"
+    ]
+   }
+  },
+  "de_DE-thorsten_emotional-medium": {
+   "name": "thorsten_emotional",
+   "language": "de_DE",
+   "quality": "medium",
+   "speakers": [
+    "amused",
+    "angry",
+    "disgusted",
+    "drunk",
+    "neutral",
+    "sleepy",
+    "surprised",
+    "whisper"
+   ],
+   "files": {
+    "de/de_DE/thorsten_emotional/medium/de_DE-thorsten_emotional-medium.onnx": [
+     76745905,
+     "7cc67d24d9d0b34d7a4f6224d16236b9"
+    ],
+    "de/de_DE/thorsten_emotional/medium/de_DE-thorsten_emotional-medium.onnx.json": [
+     5031,
+     "1abac7e46522f774217c170da222f2a6"
+    ],
+    "de/de_DE/thorsten_emotional/medium/MODEL_CARD": [
+     302,
+     "91874c31e5b2e497ecda2ea8e6fda4a7"
+    ]
+   }
+  },
+  "en_GB-alan-low": {
+   "name": "alan",
+   "language": "en_GB",
+   "quality": "low",
+   "speakers": [],
+   "files": {
+    "en/en_GB/alan/low/en_GB-alan-low.onnx": [
+     63104526,
+     "2acae8c79395ab109a7572f0afa61fff"
+    ],
+    "en/en_GB/alan/low/en_GB-alan-low.onnx.json": [
+     4170,
+     "4c0fa2c6763bf49b343cbb4f655a147b"
+    ],
+    "en/en_GB/alan/low/MODEL_CARD": [
+     309,
+     "b116c3cbdebac99ade9af03807cb9301"
+    ]
+   }
+  },
+  "en_GB-alan-medium": {
+   "name": "alan",
+   "language": "en_GB",
+   "quality": "medium",
+   "speakers": [],
+   "files": {
+    "en/en_GB/alan/medium/en_GB-alan-medium.onnx": [
+     63201294,
+     "8f6b35eeb8ef6269021c6cb6d2414c9b"
+    ],
+    "en/en_GB/alan/medium/en_GB-alan-medium.onnx.json": [
+     4888,
+     "b11d9afd0a8f5372c42a52fbd6e021d4"
+    ],
+    "en/en_GB/alan/medium/MODEL_CARD": [
+     320,
+     "24a2232470ca1be071debf53c984666e"
+    ]
+   }
+  },
+  "en_GB-alba-medium": {
+   "name": "alba",
+   "language": "en_GB",
+   "quality": "medium",
+   "speakers": [],
+   "files": {
+    "en/en_GB/alba/medium/en_GB-alba-medium.onnx": [
+     63201294,
+     "c07f313752bb3aba8061041666251654"
+    ],
+    "en/en_GB/alba/medium/en_GB-alba-medium.onnx.json": [
+     4888,
+     "dbb6f2ede31082710665221417906e13"
+    ],
+    "en/en_GB/alba/medium/MODEL_CARD": [
+     324,
+     "d5a8716acb311b20e0f28710d0fcc982"
+    ]
+   }
+  },
+  "en_GB-aru-medium": {
+   "name": "aru",
+   "language": "en_GB",
+   "quality": "medium",
+   "speakers": [
+    "03",
+    "06",
+    "10",
+    "01",
+    "09",
+    "08",
+    "11",
+    "05",
+    "12",
+    "02",
+    "07",
+    "04"
+   ],
+   "files": {
+    "en/en_GB/aru/medium/en_GB-aru-medium.onnx": [
+     76754097,
+     "7862d75539b8ef867e7c04e772d323ea"
+    ],
+    "en/en_GB/aru/medium/en_GB-aru-medium.onnx.json": [
+     5048,
+     "903a8ec4cdfea0123a004ab4a87e547c"
+    ],
+    "en/en_GB/aru/medium/MODEL_CARD": [
+     368,
+     "09496f38078e0eefe220a497b7b70631"
+    ]
+   }
+  },
+  "en_GB-cori-high": {
+   "name": "cori",
+   "language": "en_GB",
+   "quality": "high",
+   "speakers": [],
+   "files": {
+    "en/en_GB/cori/high/en_GB-cori-high.onnx": [
+     114219352,
+     "3474a80133d9a03e6870d2ac42c18806"
+    ],
+    "en/en_GB/cori/high/en_GB-cori-high.onnx.json": [
+     4963,
+     "0f7d42e77a99193006aa34a34442f5e0"
+    ],
+    "en/en_GB/cori/high/MODEL_CARD": [
+     468,
+     "12db31ecedf1d6458a215d3012339a20"
+    ]
+   }
+  },
+  "en_GB-cori-medium": {
+   "name": "cori",
+   "language": "en_GB",
+   "quality": "medium",
+   "speakers": [],
+   "files": {
+    "en/en_GB/cori/medium/en_GB-cori-medium.onnx": [
+     63531379,
+     "f143307611eccea9d976235d0895f57c"
+    ],
+    "en/en_GB/cori/medium/en_GB-cori-medium.onnx.json": [
+     4966,
+     "12b1dc45d8919f3475cf296d5f16a4c6"
+    ],
+    "en/en_GB/cori/medium/MODEL_CARD": [
+     474,
+     "43861aa2d2c143356702fd966b7812c4"
+    ]
+   }
+  },
+  "en_GB-jenny_dioco-medium": {
+   "name": "jenny_dioco",
+   "language": "en_GB",
+   "quality": "medium",
+   "speakers": [],
+   "files": {
+    "en/en_GB/jenny_dioco/medium/en_GB-jenny_dioco-medium.onnx": [
+     63201294,
+     "d08f2f7edf0c858275a7eca74ff2a9e4"
+    ],
+    "en/en_GB/jenny_dioco/medium/en_GB-jenny_dioco-medium.onnx.json": [
+     4895,
+     "e999a9c0aa535fb42e43b04cebcd65d2"
+    ],
+    "en/en_GB/jenny_dioco/medium/MODEL_CARD": [
+     298,
+     "ff351d05502764d5b4a074e0648e9434"
+    ]
+   }
+  },
+  "en_GB-northern_english_male-medium": {
+   "name": "northern_english_male",
+   "language": "en_GB",
+   "quality": "medium",
+   "speakers": [],
+   "files": {
+    "en/en_GB/northern_english_male/medium/en_GB-northern_english_male-medium.onnx": [
+     63201294,
+     "4c9a9735bfb76ad67c8b31b23d6840a0"
+    ],
+    "en/en_GB/northern_english_male/medium/en_GB-northern_english_male-medium.onnx.json": [
+     4847,
+     "0ce3f61a9604616ed475c921fdeedb1a"
+    ],
+    "en/en_GB/northern_english_male/medium/MODEL_CARD": [
+     305,
+     "8d1b725154c658ead4f068389c319c82"
+    ]
+   }
+  },
+  "en_GB-semaine-medium": {
+   "name": "semaine",
+   "language": "en_GB",
+   "quality": "medium",
+   "speakers": [
+    "prudence",
+    "spike",
+    "obadiah",
+    "poppy"
+   ],
+   "files": {
+    "en/en_GB/semaine/medium/en_GB-semaine-medium.onnx": [
+     76737711,
+     "3634c3b388165d3b698ea07ba3cac7d2"
+    ],
+    "en/en_GB/semaine/medium/en_GB-semaine-medium.onnx.json": [
+     5076,
+     "c30f92604f6ce3f378e7211440f13c8f"
+    ],
+    "en/en_GB/semaine/medium/MODEL_CARD": [
+     332,
+     "340045a0ec470eaf3bec271ea746f946"
+    ]
+   }
+  },
+  "en_GB-southern_english_female-low": {
+   "name": "southern_english_female",
+   "language": "en_GB",
+   "quality": "low",
+   "speakers": [],
+   "files": {
+    "en/en_GB/southern_english_female/low/en_GB-southern_english_female-low.onnx": [
+     63104526,
+     "596c7ed4d8488cf64e027765dce2dad1"
+    ],
+    "en/en_GB/southern_english_female/low/en_GB-southern_english_female-low.onnx.json": [
+     4189,
+     "7548456e9f2bc4c16bf818be26618ea1"
+    ],
+    "en/en_GB/southern_english_female/low/MODEL_CARD": [
+     296,
+     "77ac998c8b37842ef98594567f141629"
+    ]
+   }
+  },
+  "en_GB-vctk-medium": {
+   "name": "vctk",
+   "language": "en_GB",
+   "quality": "medium",
+   "speakers": [
+    "p239",
+    "p236",
+    "p264",
+    "p250",
+    "p259",
+    "p247",
+    "p261",
+    "p263",
+    "p283",
+    "p286",
+    "p274",
+    "p276",
+    "p270",
+    "p281",
+    "p277",
+    "p231",
+    "p271",
+    "p238",
+    "p257",
+    "p273",
+    "p284",
+    "p329",
+    "p361",
+    "p287",
+    "p360",
+    "p374",
+    "p376",
+    "p310",
+    "p304",
+    "p334",
+    "p340",
+    "p323",
+    "p347",
+    "p330",
+    "p308",
+    "p314",
+    "p317",
+    "p339",
+    "p311",
+    "p294",
+    "p305",
+    "p266",
+    "p335",
+    "p318",
+    "p351",
+    "p333",
+    "p313",
+    "p316",
+    "p244",
+    "p307",
+    "p363",
+    "p336",
+    "p297",
+    "p312",
+    "p267",
+    "p275",
+    "p295",
+    "p258",
+    "p288",
+    "p301",
+    "p232",
+    "p292",
+    "p272",
+    "p280",
+    "p278",
+    "p341",
+    "p268",
+    "p298",
+    "p299",
+    "p279",
+    "p285",
+    "p326",
+    "p300",
+    "s5",
+    "p230",
+    "p345",
+    "p254",
+    "p269",
+    "p293",
+    "p252",
+    "p262",
+    "p243",
+    "p227",
+    "p343",
+    "p255",
+    "p229",
+    "p240",
+    "p248",
+    "p253",
+    "p233",
+    "p228",
+    "p282",
+    "p251",
+    "p246",
+    "p234",
+    "p226",
+    "p260",
+    "p245",
+    "p241",
+    "p303",
+    "p265",
+    "p306",
+    "p237",
+    "p249",
+    "p256",
+    "p302",
+    "p364",
+    "p225",
+    "p362"
+   ],
+   "files": {
+    "en/en_GB/vctk/medium/en_GB-vctk-medium.onnx": [
+     76952753,
+     "573025290fdc68812543b7438ace0c29"
+    ],
+    "en/en_GB/vctk/medium/en_GB-vctk-medium.onnx.json": [
+     6637,
+     "68e82dee4c9a723e804f9fc0b14f1802"
+    ],
+    "en/en_GB/vctk/medium/MODEL_CARD": [
+     326,
+     "b88a963e3bee27bc4fff84563f1be388"
+    ]
+   }
+  },
+  "en_US-amy-low": {
+   "name": "amy",
+   "language": "en_US",
+   "quality": "low",
+   "speakers": [],
+   "files": {
+    "en/en_US/amy/low/en_US-amy-low.onnx": [
+     63104526,
+     "3c3f6a6ec605f3a59763256d3b2db012"
+    ],
+    "en/en_US/amy/low/en_US-amy-low.onnx.json": [
+     4164,
+     "85a339b51379b13bbbb0784382ca75bc"
+    ],
+    "en/en_US/amy/low/MODEL_CARD": [
+     273,
+     "e1cdd84aa7493b8fbe1e6471f6f93cea"
+    ]
+   }
+  },
+  "en_US-amy-medium": {
+   "name": "amy",
+   "language": "en_US",
+   "quality": "medium",
+   "speakers": [],
+   "files": {
+    "en/en_US/amy/medium/en_US-amy-medium.onnx": [
+     63201294,
+     "778d28aeb95fcdf8a882344d9df142fc"
+    ],
+    "en/en_US/amy/medium/en_US-amy-medium.onnx.json": [
+     4882,
+     "7f37dadb26340c90ebc8088e0b252310"
+    ],
+    "en/en_US/amy/medium/MODEL_CARD": [
+     284,
+     "c5f20f730b35aeaa6c18271e3c122451"
+    ]
+   }
+  },
+  "en_US-arctic-medium": {
+   "name": "arctic",
+   "language": "en_US",
+   "quality": "medium",
+   "speakers": [
+    "awb",
+    "rms",
+    "slt",
+    "ksp",
+    "clb",
+    "lnh",
+    "aew",
+    "bdl",
+    "jmk",
+    "rxr",
+    "fem",
+    "ljm",
+    "slp",
+    "aup",
+    "ahw",
+    "axb",
+    "eey",
+    "gka"
+   ],
+   "files": {
+    "en/en_US/arctic/medium/en_US-arctic-medium.onnx": [
+     76766385,
+     "497c47037c2e279faf467e0a06f965d2"
+    ],
+    "en/en_US/arctic/medium/en_US-arctic-medium.onnx.json": [
+     5148,
+     "b7ed018d74f0d5ba7cd49051de43a461"
+    ],
+    "en/en_US/arctic/medium/MODEL_CARD": [
+     289,
+     "efe5b89e46cf8e0efa254203da8c7baf"
+    ]
+   }
+  },
+  "en_US-bryce-medium": {
+   "name": "bryce",
+   "language": "en_US",
+   "quality": "medium",
+   "speakers": [],
+   "files": {
+    "en/en_US/bryce/medium/en_US-bryce-medium.onnx": [
+     63531379,
+     "a8482817c3bdc3d20121a0e31bfa9809"
+    ],
+    "en/en_US/bryce/medium/en_US-bryce-medium.onnx.json": [
+     4966,
+     "a548d1d4ce8579f5a16926bdec77c7bf"
+    ],
+    "en/en_US/bryce/medium/MODEL_CARD": [
+     405,
+     "79f21fcb165d0fcc4680222164bbb569"
+    ]
+   }
+  },
+  "en_US-danny-low": {
+   "name": "danny",
+   "language": "en_US",
+   "quality": "low",
+   "speakers": [],
+   "files": {
+    "en/en_US/danny/low/en_US-danny-low.onnx": [
+     63104526,
+     "73cc296e178ab3d2a5698179b629cd12"
+    ],
+    "en/en_US/danny/low/en_US-danny-low.onnx.json": [
+     4166,
+     "c0aa454db4e5a6581e45799c79aa99c6"
+    ],
+    "en/en_US/danny/low/MODEL_CARD": [
+     275,
+     "62d30d0cccea265949980cb48212ebee"
+    ]
+   }
+  },
+  "en_US-hfc_female-medium": {
+   "name": "hfc_female",
+   "language": "en_US",
+   "quality": "medium",
+   "speakers": [],
+   "files": {
+    "en/en_US/hfc_female/medium/en_US-hfc_female-medium.onnx": [
+     63201294,
+     "7abec91f1d6e19e913fbc4a333f62787"
+    ],
+    "en/en_US/hfc_female/medium/en_US-hfc_female-medium.onnx.json": [
+     5033,
+     "c3d00f54dac3b4068f2576c15c5da3bc"
+    ],
+    "en/en_US/hfc_female/medium/MODEL_CARD": [
+     354,
+     "a4a7b5da65e03e6972e44e9555a59aef"
+    ]
+   }
+  },
+  "en_US-hfc_male-medium": {
+   "name": "hfc_male",
+   "language": "en_US",
+   "quality": "medium",
+   "speakers": [],
+   "files": {
+    "en/en_US/hfc_male/medium/en_US-hfc_male-medium.onnx": [
+     63201294,
+     "cd2fda1933f0653d3ddc85e5f30ebdd2"
+    ],
+    "en/en_US/hfc_male/medium/en_US-hfc_male-medium.onnx.json": [
+     5033,
+     "9b4849dbc1e72f35de7391528dea60d9"
+    ],
+    "en/en_US/hfc_male/medium/MODEL_CARD": [
+     352,
+     "0bc174f6fe7a6d795a790110e8bf9096"
+    ]
+   }
+  },
+  "en_US-joe-medium": {
+   "name": "joe",
+   "language": "en_US",
+   "quality": "medium",
+   "speakers": [],
+   "files": {
+    "en/en_US/joe/medium/en_US-joe-medium.onnx": [
+     63201294,
+     "74fd6a4dc39e0aa9dce145d7f5acd4f6"
+    ],
+    "en/en_US/joe/medium/en_US-joe-medium.onnx.json": [
+     4794,
+     "811036b9c1451545f9495fdc1baa0754"
+    ],
+    "en/en_US/joe/medium/MODEL_CARD": [
+     281,
+     "7dc55becaf84cb3b713281fac70491a1"
+    ]
+   }
+  },
+  "en_US-john-medium": {
+   "name": "john",
+   "language": "en_US",
+   "quality": "medium",
+   "speakers": [],
+   "files": {
+    "en/en_US/john/medium/en_US-john-medium.onnx": [
+     63531379,
+     "70480857f21f2560f3a232722023b36d"
+    ],
+    "en/en_US/john/medium/en_US-john-medium.onnx.json": [
+     4965,
+     "f2d04611b498e14d394385d1ec8a2d2d"
+    ],
+    "en/en_US/john/medium/MODEL_CARD": [
+     498,
+     "4ef938585cf2cc8da4ada9b6d2c579ec"
+    ]
+   }
+  },
+  "en_US-kathleen-low": {
+   "name": "kathleen",
+   "language": "en_US",
+   "quality": "low",
+   "speakers": [],
+   "files": {
+    "en/en_US/kathleen/low/en_US-kathleen-low.onnx": [
+     63104526,
+     "dd1ab131724b1cff76fe388252bec47b"
+    ],
+    "en/en_US/kathleen/low/en_US-kathleen-low.onnx.json": [
+     4169,
+     "d970eebfe8e9f8515e405659da658f9b"
+    ],
+    "en/en_US/kathleen/low/MODEL_CARD": [
+     281,
+     "0585e0a798d093c9ee090b99d9c8f68e"
+    ]
+   }
+  },
+  "en_US-kristin-medium": {
+   "name": "kristin",
+   "language": "en_US",
+   "quality": "medium",
+   "speakers": [],
+   "files": {
+    "en/en_US/kristin/medium/en_US-kristin-medium.onnx": [
+     63531379,
+     "5fed42d2296baca042e2bf74785db725"
+    ],
+    "en/en_US/kristin/medium/en_US-kristin-medium.onnx.json": [
+     4968,
+     "70bc97d350c796c64ea5e4d08241afac"
+    ],
+    "en/en_US/kristin/medium/MODEL_CARD": [
+     479,
+     "9bfb8192299b34cddf76455f04cb8cd2"
+    ]
+   }
+  },
+  "en_US-kusal-medium": {
+   "name": "kusal",
+   "language": "en_US",
+   "quality": "medium",
+   "speakers": [],
+   "files": {
+    "en/en_US/kusal/medium/en_US-kusal-medium.onnx": [
+     63201294,
+     "95334de7385a03c5c9de25b920c33492"
+    ],
+    "en/en_US/kusal/medium/en_US-kusal-medium.onnx.json": [
+     4884,
+     "722e434f8e1a768dd6b6fab5b4cfde4d"
+    ],
+    "en/en_US/kusal/medium/MODEL_CARD": [
+     279,
+     "b627e950e8e10a1ec7b30e5f9b312a05"
+    ]
+   }
+  },
+  "en_US-l2arctic-medium": {
+   "name": "l2arctic",
+   "language": "en_US",
+   "quality": "medium",
+   "speakers": [
+    "TXHC",
+    "THV",
+    "SVBI",
+    "ZHAA",
+    "PNV",
+    "TLV",
+    "ERMS",
+    "MBMPS",
+    "HQTV",
+    "TNI",
+    "ASI",
+    "HJK",
+    "LXC",
+    "NCC",
+    "YKWK",
+    "YDCK",
+    "HKK",
+    "NJS",
+    "YBAA",
+    "RRBI",
+    "BWC",
+    "ABA",
+    "EBVS",
+    "SKA"
+   ],
+   "files": {
+    "en/en_US/l2arctic/medium/en_US-l2arctic-medium.onnx": [
+     76778673,
+     "a71d8acf9b01676931cd548f739382cd"
+    ],
+    "en/en_US/l2arctic/medium/en_US-l2arctic-medium.onnx.json": [
+     5252,
+     "a0f29a10628f08dccd757aca57ccb163"
+    ],
+    "en/en_US/l2arctic/medium/MODEL_CARD": [
+     365,
+     "8d5e9dc31cba2a9b7ee68a2a70e084f2"
+    ]
+   }
+  },
+  "en_US-lessac-high": {
+   "name": "lessac",
+   "language": "en_US",
+   "quality": "high",
+   "speakers": [],
+   "files": {
+    "en/en_US/lessac/high/en_US-lessac-high.onnx": [
+     113895201,
+     "99d1f6181a7f5ccbe3f117ba8ce63c93"
+    ],
+    "en/en_US/lessac/high/en_US-lessac-high.onnx.json": [
+     4883,
+     "02e8e364c86b5d3b75e81704b0369856"
+    ],
+    "en/en_US/lessac/high/MODEL_CARD": [
+     347,
+     "2ff564555f6d6cde3c19dcc8f3815428"
+    ]
+   }
+  },
+  "en_US-lessac-low": {
+   "name": "lessac",
+   "language": "en_US",
+   "quality": "low",
+   "speakers": [],
+   "files": {
+    "en/en_US/lessac/low/en_US-lessac-low.onnx": [
+     63201294,
+     "31883a7506589feadf3c3474fd8ef658"
+    ],
+    "en/en_US/lessac/low/en_US-lessac-low.onnx.json": [
+     4882,
+     "64876daa19dd042b368cd64fa379a75f"
+    ],
+    "en/en_US/lessac/low/MODEL_CARD": [
+     345,
+     "999cbf2c337d8fb2f21b0fa2c95e9e85"
+    ]
+   }
+  },
+  "en_US-lessac-medium": {
+   "name": "lessac",
+   "language": "en_US",
+   "quality": "medium",
+   "speakers": [],
+   "files": {
+    "en/en_US/lessac/medium/en_US-lessac-medium.onnx": [
+     63201294,
+     "2fc642b535197b6305c7c8f92dc8b24f"
+    ],
+    "en/en_US/lessac/medium/en_US-lessac-medium.onnx.json": [
+     4885,
+     "c1f2b7bddefe113f3255ff9ef234cfd3"
+    ],
+    "en/en_US/lessac/medium/MODEL_CARD": [
+     351,
+     "42f2dd4a98149e12fc70b301d9579dfd"
+    ]
+   }
+  },
+  "en_US-libritts-high": {
+   "name": "libritts",
+   "language": "en_US",
+   "quality": "high",
+   "speakers": [
+    "p3922",
+    "p8699",
+    "p4535",
+    "p6701",
+    "p3638",
+    "p922",
+    "p2531",
+    "p1638",
+    "p8848",
+    "p6544",
+    "p3615",
+    "p318",
+    "p6104",
+    "p1382",
+    "p5400",
+    "p5712",
+    "p2769",
+    "p2573",
+    "p1463",
+    "p6458",
+    "p3274",
+    "p4356",
+    "p8498",
+    "p5570",
+    "p176",
+    "p339",
+    "p28",
+    "p5909",
+    "p3869",
+    "p4899",
+    "p64",
+    "p3368",
+    "p3307",
+    "p5618",
+    "p3370",
+    "p7704",
+    "p8506",
+    "p8410",
+    "p6904",
+    "p5655",
+    "p2204",
+    "p501",
+    "p7314",
+    "p1027",
+    "p5054",
+    "p534",
+    "p2853",
+    "p5935",
+    "p2404",
+    "p7874",
+    "p816",
+    "p2053",
+    "p8066",
+    "p16",
+    "p4586",
+    "p1923",
+    "p2592",
+    "p1265",
+    "p6189",
+    "p100",
+    "p6371",
+    "p4957",
+    "p4116",
+    "p3003",
+    "p7739",
+    "p1752",
+    "p5717",
+    "p5012",
+    "p5062",
+    "p7481",
+    "p4595",
+    "p2299",
+    "p7188",
+    "p93",
+    "p4145",
+    "p8684",
+    "p7594",
+    "p2598",
+    "p3540",
+    "p7717",
+    "p6426",
+    "p4148",
+    "p335",
+    "p1379",
+    "p2512",
+    "p242",
+    "p8855",
+    "p8118",
+    "p369",
+    "p6575",
+    "p6694",
+    "p8080",
+    "p1283",
+    "p7434",
+    "p5290",
+    "p1731",
+    "p2401",
+    "p459",
+    "p192",
+    "p7910",
+    "p114",
+    "p5660",
+    "p1313",
+    "p203",
+    "p7460",
+    "p207",
+    "p6497",
+    "p6696",
+    "p7766",
+    "p6233",
+    "p3185",
+    "p2010",
+    "p2056",
+    "p3717",
+    "p5802",
+    "p5622",
+    "p2156",
+    "p4243",
+    "p1422",
+    "p5039",
+    "p4110",
+    "p1093",
+    "p1776",
+    "p7995",
+    "p6877",
+    "p5635",
+    "p54",
+    "p288",
+    "p4592",
+    "p7276",
+    "p688",
+    "p8388",
+    "p8152",
+    "p8194",
+    "p7000",
+    "p8527",
+    "p5126",
+    "p3923",
+    "p1054",
+    "p3927",
+    "p5029",
+    "p4098",
+    "p1789",
+    "p56",
+    "p7240",
+    "p5538",
+    "p1903",
+    "p6538",
+    "p3380",
+    "p6643",
+    "p7495",
+    "p8718",
+    "p8050",
+    "p126",
+    "p7245",
+    "p2517",
+    "p4438",
+    "p4945",
+    "p7145",
+    "p724",
+    "p9022",
+    "p6637",
+    "p6927",
+    "p6937",
+    "p8113",
+    "p5724",
+    "p6006",
+    "p3584",
+    "p2971",
+    "p2230",
+    "p7982",
+    "p1649",
+    "p3994",
+    "p7720",
+    "p6981",
+    "p781",
+    "p4973",
+    "p6206",
+    "p2481",
+    "p3157",
+    "p1509",
+    "p510",
+    "p7540",
+    "p8887",
+    "p7120",
+    "p2882",
+    "p7128",
+    "p8142",
+    "p7229",
+    "p2787",
+    "p8820",
+    "p2368",
+    "p4331",
+    "p4967",
+    "p4427",
+    "p6054",
+    "p3728",
+    "p274",
+    "p7134",
+    "p1603",
+    "p1383",
+    "p1165",
+    "p4363",
+    "p512",
+    "p5985",
+    "p7967",
+    "p2060",
+    "p7752",
+    "p7484",
+    "p8643",
+    "p3549",
+    "p5731",
+    "p7881",
+    "p667",
+    "p6828",
+    "p5740",
+    "p3483",
+    "p718",
+    "p6341",
+    "p1913",
+    "p3228",
+    "p7247",
+    "p7705",
+    "p1018",
+    "p8193",
+    "p6098",
+    "p3989",
+    "p7828",
+    "p5876",
+    "p7754",
+    "p4719",
+    "p8011",
+    "p7939",
+    "p5975",
+    "p2004",
+    "p6139",
+    "p8183",
+    "p3482",
+    "p3361",
+    "p4289",
+    "p231",
+    "p7789",
+    "p4598",
+    "p5239",
+    "p2638",
+    "p6300",
+    "p8474",
+    "p2194",
+    "p7832",
+    "p1079",
+    "p1335",
+    "p188",
+    "p1195",
+    "p5914",
+    "p1401",
+    "p7318",
+    "p5448",
+    "p1392",
+    "p3703",
+    "p2113",
+    "p7783",
+    "p8176",
+    "p6519",
+    "p7933",
+    "p7938",
+    "p7802",
+    "p6120",
+    "p224",
+    "p209",
+    "p5656",
+    "p3032",
+    "p6965",
+    "p258",
+    "p4837",
+    "p5489",
+    "p272",
+    "p3851",
+    "p7140",
+    "p2562",
+    "p1472",
+    "p79",
+    "p2775",
+    "p3046",
+    "p2532",
+    "p8266",
+    "p6099",
+    "p4425",
+    "p5293",
+    "p7981",
+    "p2045",
+    "p920",
+    "p511",
+    "p7416",
+    "p835",
+    "p1289",
+    "p8195",
+    "p7833",
+    "p8772",
+    "p968",
+    "p1641",
+    "p7117",
+    "p1678",
+    "p5809",
+    "p8028",
+    "p500",
+    "p6505",
+    "p7868",
+    "p14",
+    "p2238",
+    "p4744",
+    "p3733",
+    "p7515",
+    "p699",
+    "p5093",
+    "p6388",
+    "p7959",
+    "p98",
+    "p3914",
+    "p5246",
+    "p2570",
+    "p8396",
+    "p3513",
+    "p882",
+    "p7994",
+    "p5968",
+    "p8591",
+    "p806",
+    "p5261",
+    "p1271",
+    "p899",
+    "p3945",
+    "p8404",
+    "p249",
+    "p3008",
+    "p7139",
+    "p6395",
+    "p6215",
+    "p6080",
+    "p4054",
+    "p7825",
+    "p6683",
+    "p8725",
+    "p3230",
+    "p4138",
+    "p6160",
+    "p666",
+    "p6510",
+    "p3551",
+    "p8075",
+    "p225",
+    "p7169",
+    "p1851",
+    "p5984",
+    "p2960",
+    "p8329",
+    "p175",
+    "p6378",
+    "p480",
+    "p7538",
+    "p479",
+    "p5519",
+    "p8534",
+    "p4856",
+    "p101",
+    "p3521",
+    "p2256",
+    "p3083",
+    "p4278",
+    "p8713",
+    "p1226",
+    "p4222",
+    "p8494",
+    "p8776",
+    "p731",
+    "p6574",
+    "p5319",
+    "p8605",
+    "p5583",
+    "p6406",
+    "p4064",
+    "p4806",
+    "p3972",
+    "p7383",
+    "p5133",
+    "p597",
+    "p1025",
+    "p7313",
+    "p5304",
+    "p8758",
+    "p1050",
+    "p6499",
+    "p6956",
+    "p770",
+    "p4108",
+    "p2774",
+    "p3864",
+    "p4490",
+    "p4848",
+    "p1826",
+    "p6294",
+    "p7949",
+    "p1446",
+    "p7867",
+    "p8163",
+    "p953",
+    "p8138",
+    "p353",
+    "p7553",
+    "p8825",
+    "p5189",
+    "p2012",
+    "p948",
+    "p205",
+    "p1535",
+    "p8008",
+    "p1112",
+    "p7926",
+    "p4039",
+    "p716",
+    "p3967",
+    "p7932",
+    "p7525",
+    "p7316",
+    "p3448",
+    "p2393",
+    "p6788",
+    "p6550",
+    "p7011",
+    "p8791",
+    "p8119",
+    "p1777",
+    "p6014",
+    "p1046",
+    "p6269",
+    "p6188",
+    "p5266",
+    "p3490",
+    "p8786",
+    "p8824",
+    "p589",
+    "p576",
+    "p1121",
+    "p1806",
+    "p7294",
+    "p3119",
+    "p2688",
+    "p1012",
+    "p4807",
+    "p7498",
+    "p3905",
+    "p7384",
+    "p2992",
+    "p30",
+    "p497",
+    "p227",
+    "p4226",
+    "p5007",
+    "p1066",
+    "p8222",
+    "p7688",
+    "p6865",
+    "p6286",
+    "p8225",
+    "p3224",
+    "p8635",
+    "p1348",
+    "p3645",
+    "p1961",
+    "p8190",
+    "p6032",
+    "p7286",
+    "p5389",
+    "p3105",
+    "p1028",
+    "p6038",
+    "p764",
+    "p7437",
+    "p6555",
+    "p8875",
+    "p2074",
+    "p7809",
+    "p2240",
+    "p2827",
+    "p5386",
+    "p6763",
+    "p3009",
+    "p6339",
+    "p1825",
+    "p7569",
+    "p359",
+    "p7956",
+    "p2137",
+    "p8677",
+    "p4434",
+    "p329",
+    "p3289",
+    "p4290",
+    "p2999",
+    "p2427",
+    "p637",
+    "p2229",
+    "p1874",
+    "p3446",
+    "p9023",
+    "p3114",
+    "p6235",
+    "p4860",
+    "p4519",
+    "p561",
+    "p70",
+    "p4800",
+    "p2294",
+    "p6115",
+    "p2582",
+    "p8464",
+    "p5139",
+    "p6918",
+    "p337",
+    "p5810",
+    "p8401",
+    "p303",
+    "p5206",
+    "p2589",
+    "p7061",
+    "p2269",
+    "p2758",
+    "p3389",
+    "p4629",
+    "p707",
+    "p5606",
+    "p1513",
+    "p2473",
+    "p664",
+    "p5092",
+    "p5154",
+    "p6288",
+    "p6308",
+    "p4731",
+    "p3328",
+    "p7816",
+    "p3221",
+    "p8687",
+    "p7030",
+    "p476",
+    "p4257",
+    "p5918",
+    "p6317",
+    "p204",
+    "p8006",
+    "p6895",
+    "p1264",
+    "p2494",
+    "p112",
+    "p1859",
+    "p398",
+    "p1052",
+    "p3294",
+    "p1460",
+    "p8573",
+    "p5684",
+    "p8421",
+    "p5883",
+    "p7297",
+    "p246",
+    "p8057",
+    "p3835",
+    "p1748",
+    "p3816",
+    "p3357",
+    "p1053",
+    "p409",
+    "p868",
+    "p3118",
+    "p7520",
+    "p6686",
+    "p1241",
+    "p5190",
+    "p166",
+    "p1482",
+    "p5604",
+    "p1212",
+    "p2741",
+    "p1259",
+    "p984",
+    "p6492",
+    "p6167",
+    "p296",
+    "p6567",
+    "p6924",
+    "p2272",
+    "p7085",
+    "p345",
+    "p2388",
+    "p1705",
+    "p1343",
+    "p7241",
+    "p451",
+    "p5401",
+    "p6446",
+    "p612",
+    "p594",
+    "p7555",
+    "p7069",
+    "p2577",
+    "p5333",
+    "p8742",
+    "p6727",
+    "p1571",
+    "p4734",
+    "p7258",
+    "p3977",
+    "p373",
+    "p5723",
+    "p1365",
+    "p7285",
+    "p580",
+    "p836",
+    "p6782",
+    "p3654",
+    "p1974",
+    "p6258",
+    "p925",
+    "p949",
+    "p2790",
+    "p698",
+    "p6373",
+    "p2785",
+    "p1222",
+    "p2751",
+    "p3825",
+    "p5115",
+    "p1827",
+    "p3171",
+    "p119",
+    "p850",
+    "p3258",
+    "p7909",
+    "p1322",
+    "p8097",
+    "p22",
+    "p7478",
+    "p1349",
+    "p4854",
+    "p2929",
+    "p7335",
+    "p5868",
+    "p454",
+    "p7945",
+    "p2654",
+    "p3493",
+    "p1060",
+    "p8545",
+    "p6509",
+    "p5002",
+    "p7732",
+    "p3082",
+    "p1779",
+    "p2709",
+    "p7398",
+    "p8879",
+    "p639",
+    "p598",
+    "p5672",
+    "p6553",
+    "p4111",
+    "p1417",
+    "p7991",
+    "p380",
+    "p8459",
+    "p8347",
+    "p1769",
+    "p2673",
+    "p3330",
+    "p7051",
+    "p1337",
+    "p4057",
+    "p4839",
+    "p6060",
+    "p7095",
+    "p278",
+    "p1445",
+    "p6518",
+    "p2364",
+    "p1958",
+    "p548",
+    "p4010",
+    "p3072",
+    "p6993",
+    "p8575",
+    "p2149",
+    "p240",
+    "p2920",
+    "p5588",
+    "p1885",
+    "p6082",
+    "p9026",
+    "p340",
+    "p159",
+    "p7730",
+    "p7962",
+    "p1987",
+    "p3876",
+    "p8771",
+    "p5123",
+    "p3866",
+    "p3546",
+    "p7777",
+    "p115",
+    "p5337",
+    "p475",
+    "p1724",
+    "p6359",
+    "p4260",
+    "p2110",
+    "p1845",
+    "p4335",
+    "p4133",
+    "p783",
+    "p8479",
+    "p1448",
+    "p1160",
+    "p7647",
+    "p2618",
+    "p3630",
+    "p4013",
+    "p5242",
+    "p7957",
+    "p3852",
+    "p3889",
+    "p1387",
+    "p439",
+    "p1425",
+    "p2061",
+    "p7395",
+    "p7837",
+    "p5147",
+    "p2319",
+    "p3781",
+    "p1311",
+    "p4733",
+    "p8705",
+    "p3094",
+    "p2823",
+    "p1914",
+    "p954",
+    "p4381",
+    "p4044",
+    "p593",
+    "p8300",
+    "p7558",
+    "p6494",
+    "p6330",
+    "p5940",
+    "p7126",
+    "p1061",
+    "p6352",
+    "p5186",
+    "p1944",
+    "p2285",
+    "p6673",
+    "p5746",
+    "p208",
+    "p492",
+    "p216",
+    "p979",
+    "p1668",
+    "p6620",
+    "p711",
+    "p7733",
+    "p8619",
+    "p5157",
+    "p829",
+    "p3180",
+    "p3979",
+    "p1556",
+    "p3379",
+    "p5727",
+    "p596",
+    "p2127",
+    "p581",
+    "p2652",
+    "p2628",
+    "p1849",
+    "p4238",
+    "p606",
+    "p1224",
+    "p1629",
+    "p1413",
+    "p957",
+    "p8592",
+    "p2254",
+    "p1323",
+    "p122",
+    "p2093",
+    "p1100",
+    "p81",
+    "p323",
+    "p815",
+    "p2581",
+    "p543",
+    "p6037",
+    "p2397",
+    "p5513",
+    "p4495",
+    "p5776",
+    "p17",
+    "p4590",
+    "p8228",
+    "p708",
+    "p3792",
+    "p3790",
+    "p7090",
+    "p1943",
+    "p4246",
+    "p559",
+    "p3738",
+    "p2167",
+    "p1933",
+    "p2162",
+    "p549",
+    "p3025",
+    "p1182",
+    "p4358",
+    "p636",
+    "p986",
+    "p8490",
+    "p3340",
+    "p90",
+    "p1487",
+    "p1639",
+    "p1547",
+    "p4152",
+    "p1498",
+    "p1740",
+    "p6157",
+    "p217",
+    "p2201",
+    "p362",
+    "p2146",
+    "p1801",
+    "p5063",
+    "p7339",
+    "p663",
+    "p38",
+    "p1336",
+    "p3215",
+    "p210",
+    "p6075",
+    "p55",
+    "p2411",
+    "p7445",
+    "p5767",
+    "p2812",
+    "p472",
+    "p803",
+    "p4236",
+    "p7665",
+    "p1607",
+    "p1316",
+    "p7475",
+    "p3001",
+    "p1473",
+    "p3537",
+    "p3070",
+    "p1390",
+    "p1290",
+    "p2499",
+    "p154",
+    "p7518",
+    "p408",
+    "p1811",
+    "p1734",
+    "p7342",
+    "p8722",
+    "p1754",
+    "p7657",
+    "p583",
+    "p830",
+    "p6690",
+    "p1552",
+    "p2498",
+    "p1296",
+    "p3686",
+    "p157",
+    "p487",
+    "p6119",
+    "p4926",
+    "p4846",
+    "p1536",
+    "p2674",
+    "p1645",
+    "p3187",
+    "p1058",
+    "p2039",
+    "p4071",
+    "p4433",
+    "p1175",
+    "p434",
+    "p1001",
+    "p2816",
+    "p820",
+    "p2696",
+    "p4681",
+    "p2085"
+   ],
+   "files": {
+    "en/en_US/libritts/high/en_US-libritts-high.onnx": [
+     136673811,
+     "61d7845257f8abdc27476f606151ef8d"
+    ],
+    "en/en_US/libritts/high/en_US-libritts-high.onnx.json": [
+     20163,
+     "cb1564bb779f3b1f87e2de778adeb669"
+    ],
+    "en/en_US/libritts/high/MODEL_CARD": [
+     255,
+     "cdeac934f1154489924a071470b22365"
+    ]
+   }
+  },
+  "en_US-libritts_r-medium": {
+   "name": "libritts_r",
+   "language": "en_US",
+   "quality": "medium",
+   "speakers": [
+    "3922",
+    "8699",
+    "4535",
+    "6701",
+    "3638",
+    "922",
+    "2531",
+    "1638",
+    "8848",
+    "6544",
+    "3615",
+    "318",
+    "6104",
+    "5400",
+    "5712",
+    "1382",
+    "2769",
+    "2573",
+    "1463",
+    "6458",
+    "4356",
+    "3274",
+    "8498",
+    "5570",
+    "176",
+    "339",
+    "28",
+    "5909",
+    "3869",
+    "4899",
+    "64",
+    "3368",
+    "3307",
+    "5618",
+    "3370",
+    "4595",
+    "7704",
+    "8506",
+    "8410",
+    "6904",
+    "5655",
+    "2204",
+    "501",
+    "7314",
+    "1027",
+    "5054",
+    "534",
+    "2853",
+    "5935",
+    "2404",
+    "7874",
+    "816",
+    "2053",
+    "8066",
+    "16",
+    "4586",
+    "1923",
+    "2592",
+    "1265",
+    "6189",
+    "100",
+    "6371",
+    "4957",
+    "4116",
+    "3003",
+    "7739",
+    "1752",
+    "5717",
+    "5012",
+    "5062",
+    "7481",
+    "2299",
+    "7188",
+    "93",
+    "4145",
+    "8684",
+    "7594",
+    "2598",
+    "3540",
+    "7717",
+    "6426",
+    "4148",
+    "1379",
+    "2512",
+    "335",
+    "242",
+    "8855",
+    "8118",
+    "369",
+    "6575",
+    "6694",
+    "8080",
+    "1283",
+    "7434",
+    "5290",
+    "1731",
+    "2401",
+    "459",
+    "192",
+    "7910",
+    "114",
+    "5660",
+    "1313",
+    "203",
+    "7460",
+    "207",
+    "6497",
+    "6696",
+    "7766",
+    "6233",
+    "3185",
+    "2010",
+    "2056",
+    "3717",
+    "5802",
+    "5622",
+    "2156",
+    "4243",
+    "5039",
+    "4110",
+    "1093",
+    "1776",
+    "7995",
+    "6877",
+    "5635",
+    "54",
+    "288",
+    "4592",
+    "7276",
+    "688",
+    "8388",
+    "1422",
+    "8152",
+    "8194",
+    "7000",
+    "8527",
+    "5126",
+    "3923",
+    "1054",
+    "3927",
+    "5029",
+    "4098",
+    "56",
+    "7240",
+    "5538",
+    "1903",
+    "6538",
+    "3380",
+    "6643",
+    "7495",
+    "8718",
+    "8050",
+    "1789",
+    "126",
+    "7245",
+    "2517",
+    "4438",
+    "7145",
+    "724",
+    "4945",
+    "9022",
+    "6637",
+    "6927",
+    "6937",
+    "8113",
+    "5724",
+    "6006",
+    "3584",
+    "2971",
+    "2230",
+    "7982",
+    "1649",
+    "3994",
+    "7720",
+    "6981",
+    "781",
+    "4973",
+    "6206",
+    "2481",
+    "3157",
+    "1509",
+    "510",
+    "7540",
+    "8887",
+    "7120",
+    "2882",
+    "7128",
+    "8142",
+    "7229",
+    "2787",
+    "8820",
+    "2368",
+    "4331",
+    "4967",
+    "4427",
+    "6054",
+    "3728",
+    "274",
+    "7134",
+    "1603",
+    "1383",
+    "1165",
+    "4363",
+    "512",
+    "5985",
+    "7967",
+    "2060",
+    "7752",
+    "7484",
+    "8643",
+    "3549",
+    "5731",
+    "7881",
+    "667",
+    "6828",
+    "5740",
+    "3483",
+    "718",
+    "6341",
+    "1913",
+    "3228",
+    "7247",
+    "7705",
+    "1018",
+    "8193",
+    "6098",
+    "3989",
+    "7828",
+    "5876",
+    "7754",
+    "4719",
+    "8011",
+    "7939",
+    "5975",
+    "2004",
+    "6139",
+    "8183",
+    "3482",
+    "3361",
+    "4289",
+    "231",
+    "7789",
+    "4598",
+    "5239",
+    "2638",
+    "6300",
+    "8474",
+    "2194",
+    "7832",
+    "1079",
+    "1335",
+    "188",
+    "1195",
+    "5914",
+    "1401",
+    "7318",
+    "5448",
+    "1392",
+    "3703",
+    "2113",
+    "7783",
+    "8176",
+    "6519",
+    "7933",
+    "7938",
+    "7802",
+    "6120",
+    "224",
+    "209",
+    "5656",
+    "3032",
+    "6965",
+    "258",
+    "4837",
+    "5489",
+    "272",
+    "3851",
+    "7140",
+    "2562",
+    "1472",
+    "79",
+    "2775",
+    "3046",
+    "2532",
+    "8266",
+    "6099",
+    "4425",
+    "5293",
+    "7981",
+    "2045",
+    "920",
+    "511",
+    "7416",
+    "835",
+    "1289",
+    "8195",
+    "7833",
+    "8772",
+    "968",
+    "1641",
+    "7117",
+    "1678",
+    "5809",
+    "8028",
+    "500",
+    "6505",
+    "7868",
+    "14",
+    "2238",
+    "4744",
+    "3733",
+    "7515",
+    "699",
+    "5093",
+    "6388",
+    "7959",
+    "98",
+    "3914",
+    "5246",
+    "2570",
+    "8396",
+    "3513",
+    "882",
+    "7994",
+    "5968",
+    "8591",
+    "806",
+    "5261",
+    "1271",
+    "899",
+    "3945",
+    "8404",
+    "249",
+    "3008",
+    "7139",
+    "6395",
+    "6215",
+    "6080",
+    "4054",
+    "7825",
+    "6683",
+    "8725",
+    "3230",
+    "4138",
+    "6160",
+    "666",
+    "6510",
+    "3551",
+    "8075",
+    "225",
+    "7169",
+    "1851",
+    "5984",
+    "2960",
+    "8329",
+    "175",
+    "6378",
+    "480",
+    "7538",
+    "479",
+    "5519",
+    "8534",
+    "4856",
+    "101",
+    "3521",
+    "2256",
+    "3083",
+    "4278",
+    "8713",
+    "1226",
+    "4222",
+    "8494",
+    "8776",
+    "731",
+    "6574",
+    "5319",
+    "8605",
+    "5583",
+    "6406",
+    "4064",
+    "4806",
+    "3972",
+    "7383",
+    "5133",
+    "597",
+    "1025",
+    "7313",
+    "5304",
+    "8758",
+    "1050",
+    "6499",
+    "6956",
+    "770",
+    "4108",
+    "2774",
+    "3864",
+    "4490",
+    "4848",
+    "1826",
+    "6294",
+    "7949",
+    "1446",
+    "7867",
+    "8163",
+    "953",
+    "8138",
+    "353",
+    "7553",
+    "8825",
+    "5189",
+    "2012",
+    "948",
+    "205",
+    "1535",
+    "8008",
+    "1112",
+    "7926",
+    "4039",
+    "716",
+    "3967",
+    "7932",
+    "7525",
+    "7316",
+    "2393",
+    "6788",
+    "6550",
+    "7011",
+    "8791",
+    "8119",
+    "1777",
+    "6014",
+    "1046",
+    "6269",
+    "6188",
+    "5266",
+    "3490",
+    "8786",
+    "8824",
+    "3448",
+    "589",
+    "576",
+    "1121",
+    "1806",
+    "7294",
+    "3119",
+    "2688",
+    "3446",
+    "1012",
+    "4807",
+    "7498",
+    "3905",
+    "7384",
+    "2992",
+    "30",
+    "497",
+    "227",
+    "4226",
+    "5007",
+    "1066",
+    "8222",
+    "7688",
+    "6865",
+    "6286",
+    "8225",
+    "3224",
+    "8635",
+    "1348",
+    "3645",
+    "1961",
+    "8190",
+    "6032",
+    "7286",
+    "5389",
+    "3105",
+    "1028",
+    "6038",
+    "764",
+    "7437",
+    "6555",
+    "8875",
+    "2074",
+    "7809",
+    "2240",
+    "2827",
+    "5386",
+    "6763",
+    "3009",
+    "6339",
+    "1825",
+    "7569",
+    "359",
+    "7956",
+    "2137",
+    "8677",
+    "4434",
+    "329",
+    "3289",
+    "4290",
+    "2999",
+    "2427",
+    "637",
+    "2229",
+    "1874",
+    "9023",
+    "3114",
+    "6235",
+    "4860",
+    "4519",
+    "561",
+    "70",
+    "4800",
+    "2294",
+    "6115",
+    "2582",
+    "8464",
+    "5139",
+    "6918",
+    "337",
+    "5810",
+    "8401",
+    "303",
+    "5206",
+    "2589",
+    "7061",
+    "2269",
+    "2758",
+    "3389",
+    "4629",
+    "707",
+    "5606",
+    "1513",
+    "2473",
+    "664",
+    "5092",
+    "5154",
+    "6288",
+    "6308",
+    "4731",
+    "3328",
+    "7816",
+    "3221",
+    "8687",
+    "7030",
+    "476",
+    "5918",
+    "6317",
+    "204",
+    "8006",
+    "6895",
+    "1264",
+    "112",
+    "1859",
+    "398",
+    "1052",
+    "3294",
+    "1460",
+    "8573",
+    "5684",
+    "8421",
+    "5883",
+    "7297",
+    "246",
+    "8057",
+    "3835",
+    "1748",
+    "3816",
+    "3357",
+    "1053",
+    "409",
+    "868",
+    "3118",
+    "7520",
+    "2494",
+    "6686",
+    "1241",
+    "5190",
+    "166",
+    "4257",
+    "1482",
+    "5604",
+    "1212",
+    "2741",
+    "1259",
+    "984",
+    "6492",
+    "6167",
+    "296",
+    "6567",
+    "6924",
+    "2272",
+    "7085",
+    "2388",
+    "1705",
+    "1343",
+    "7241",
+    "451",
+    "345",
+    "5401",
+    "6446",
+    "612",
+    "594",
+    "7555",
+    "7069",
+    "2577",
+    "5333",
+    "8742",
+    "6727",
+    "1571",
+    "4734",
+    "7258",
+    "3977",
+    "373",
+    "5723",
+    "1365",
+    "7285",
+    "580",
+    "836",
+    "6782",
+    "3654",
+    "1974",
+    "6258",
+    "925",
+    "949",
+    "2790",
+    "698",
+    "6373",
+    "2785",
+    "1222",
+    "2751",
+    "3825",
+    "5115",
+    "1827",
+    "3171",
+    "119",
+    "850",
+    "3258",
+    "7909",
+    "1322",
+    "8097",
+    "22",
+    "7478",
+    "1349",
+    "4854",
+    "2929",
+    "7335",
+    "5868",
+    "454",
+    "7945",
+    "2654",
+    "3493",
+    "1060",
+    "8545",
+    "6509",
+    "5002",
+    "7732",
+    "3082",
+    "1779",
+    "2709",
+    "7398",
+    "8879",
+    "639",
+    "598",
+    "5672",
+    "6553",
+    "4111",
+    "1417",
+    "7991",
+    "380",
+    "8459",
+    "8347",
+    "1769",
+    "2673",
+    "3330",
+    "7051",
+    "1337",
+    "4057",
+    "4839",
+    "6060",
+    "7095",
+    "278",
+    "1445",
+    "6518",
+    "2364",
+    "1958",
+    "548",
+    "4010",
+    "3072",
+    "6993",
+    "8575",
+    "2149",
+    "240",
+    "2920",
+    "5588",
+    "1885",
+    "6082",
+    "9026",
+    "340",
+    "159",
+    "7730",
+    "7962",
+    "1987",
+    "3876",
+    "8771",
+    "5123",
+    "3866",
+    "3546",
+    "7777",
+    "115",
+    "5337",
+    "475",
+    "1724",
+    "6359",
+    "4260",
+    "2110",
+    "1845",
+    "4335",
+    "4133",
+    "783",
+    "8479",
+    "1448",
+    "1160",
+    "7647",
+    "2618",
+    "3630",
+    "4013",
+    "5242",
+    "7957",
+    "3852",
+    "3889",
+    "1387",
+    "439",
+    "1425",
+    "2061",
+    "7395",
+    "7837",
+    "5147",
+    "2319",
+    "3781",
+    "1311",
+    "4733",
+    "8705",
+    "3094",
+    "2823",
+    "1914",
+    "954",
+    "4381",
+    "4044",
+    "593",
+    "8300",
+    "7558",
+    "6494",
+    "6330",
+    "5940",
+    "7126",
+    "1061",
+    "6352",
+    "5186",
+    "1944",
+    "2285",
+    "6673",
+    "5746",
+    "208",
+    "492",
+    "216",
+    "979",
+    "1668",
+    "6620",
+    "711",
+    "7733",
+    "8619",
+    "5157",
+    "829",
+    "3180",
+    "3979",
+    "1556",
+    "3379",
+    "5727",
+    "596",
+    "2127",
+    "581",
+    "2652",
+    "2628",
+    "1849",
+    "4238",
+    "606",
+    "1224",
+    "1629",
+    "1413",
+    "957",
+    "8592",
+    "2254",
+    "1323",
+    "122",
+    "2093",
+    "1100",
+    "81",
+    "323",
+    "815",
+    "2581",
+    "543",
+    "6037",
+    "2397",
+    "5513",
+    "4495",
+    "5776",
+    "17",
+    "4590",
+    "8228",
+    "708",
+    "3792",
+    "3790",
+    "7090",
+    "1943",
+    "4246",
+    "559",
+    "3738",
+    "2167",
+    "1933",
+    "2162",
+    "549",
+    "3025",
+    "1182",
+    "4358",
+    "636",
+    "986",
+    "8490",
+    "3340",
+    "90",
+    "1487",
+    "1639",
+    "1547",
+    "4152",
+    "1498",
+    "1740",
+    "6157",
+    "217",
+    "2201",
+    "362",
+    "2146",
+    "1801",
+    "5063",
+    "7339",
+    "663",
+    "38",
+    "1336",
+    "3215",
+    "210",
+    "6075",
+    "55",
+    "2411",
+    "7445",
+    "5767",
+    "2812",
+    "472",
+    "803",
+    "4236",
+    "7665",
+    "1607",
+    "1316",
+    "7475",
+    "3001",
+    "1473",
+    "3537",
+    "3070",
+    "1390",
+    "1290",
+    "2499",
+    "154",
+    "7518",
+    "408",
+    "1811",
+    "1734",
+    "7342",
+    "8722",
+    "1754",
+    "7657",
+    "583",
+    "830",
+    "6690",
+    "1552",
+    "2498",
+    "1296",
+    "3686",
+    "157",
+    "487",
+    "6119",
+    "4926",
+    "4846",
+    "1536",
+    "2674",
+    "1645",
+    "3187",
+    "1058",
+    "2039",
+    "4071",
+    "4433",
+    "1175",
+    "434",
+    "1001",
+    "2816",
+    "820",
+    "2696",
+    "4681",
+    "2085"
+   ],
+   "files": {
+    "en/en_US/libritts_r/medium/en_US-libritts_r-medium.onnx": [
+     78580914,
+     "bb2c2776cffbfd736c7c497f620c0ca6"
+    ],
+    "en/en_US/libritts_r/medium/en_US-libritts_r-medium.onnx.json": [
+     20123,
+     "c740db18a0dab11b13ce0292ea1196c6"
+    ],
+    "en/en_US/libritts_r/medium/MODEL_CARD": [
+     279,
+     "ae42a6ca5f3fdc81690d4fe191b6fdee"
+    ]
+   }
+  },
+  "en_US-ljspeech-high": {
+   "name": "ljspeech",
+   "language": "en_US",
+   "quality": "high",
+   "speakers": [],
+   "files": {
+    "en/en_US/ljspeech/high/en_US-ljspeech-high.onnx": [
+     114199011,
+     "dad093b5d2cff6a5fda99883ceda09d1"
+    ],
+    "en/en_US/ljspeech/high/en_US-ljspeech-high.onnx.json": [
+     4970,
+     "de98fc398ddead60fb82d93bfafb3ad1"
+    ],
+    "en/en_US/ljspeech/high/MODEL_CARD": [
+     513,
+     "bc3fe20b3e3f359ec423b98c1b6ed32e"
+    ]
+   }
+  },
+  "en_US-ljspeech-medium": {
+   "name": "ljspeech",
+   "language": "en_US",
+   "quality": "medium",
+   "speakers": [],
+   "files": {
+    "en/en_US/ljspeech/medium/en_US-ljspeech-medium.onnx": [
+     63531379,
+     "109d552e9dd78d92d1169a7edd6de38d"
+    ],
+    "en/en_US/ljspeech/medium/en_US-ljspeech-medium.onnx.json": [
+     4972,
+     "0668112b8b3ac5bb4b12c2b1a366776a"
+    ],
+    "en/en_US/ljspeech/medium/MODEL_CARD": [
+     517,
+     "5ad31d314786587d4f97effb0b716d61"
+    ]
+   }
+  },
+  "en_US-mike-medium": {
+   "name": "mike",
+   "language": "en_US",
+   "quality": "medium",
+   "speakers": [],
+   "files": {
+    "en/en_US/mike/medium/en_US-mike-medium.onnx": [
+     63221984,
+     "032952405bbd4eeae409385cde31b8c5"
+    ],
+    "en/en_US/mike/medium/en_US-mike-medium.onnx.json": [
+     5439,
+     "b4426eda10444b2bef8b447baeba84b2"
+    ],
+    "en/en_US/mike/medium/MODEL_CARD": [
+     282,
+     "7481c1af8de74f9825b5d9b6559dff4c"
+    ]
+   }
+  },
+  "en_US-norman-medium": {
+   "name": "norman",
+   "language": "en_US",
+   "quality": "medium",
+   "speakers": [],
+   "files": {
+    "en/en_US/norman/medium/en_US-norman-medium.onnx": [
+     63531379,
+     "829cea515dc724d694b83b71e8083f9f"
+    ],
+    "en/en_US/norman/medium/en_US-norman-medium.onnx.json": [
+     4968,
+     "975830d6f230f6eccf657d265de99eba"
+    ],
+    "en/en_US/norman/medium/MODEL_CARD": [
+     528,
+     "c34f20bbc4918681ad7a070a8321f2fa"
+    ]
+   }
+  },
+  "en_US-reza_ibrahim-medium": {
+   "name": "reza_ibrahim",
+   "language": "en_US",
+   "quality": "medium",
+   "speakers": [],
+   "files": {
+    "en/en_US/reza_ibrahim/medium/en_US-reza_ibrahim-medium.onnx": [
+     63511038,
+     "b9d4059c794df8336060fb7f36264a43"
+    ],
+    "en/en_US/reza_ibrahim/medium/en_US-reza_ibrahim-medium.onnx.json": [
+     4976,
+     "94aa2ac1bcb4c64f3c4c561d5d5f5676"
+    ],
+    "en/en_US/reza_ibrahim/medium/MODEL_CARD": [
+     635,
+     "941fdcc93ba4b03298ac2218c7e350fc"
+    ]
+   }
+  },
+  "en_US-ryan-high": {
+   "name": "ryan",
+   "language": "en_US",
+   "quality": "high",
+   "speakers": [],
+   "files": {
+    "en/en_US/ryan/high/en_US-ryan-high.onnx": [
+     120786792,
+     "5d879a17bddf5007f76655b445ba78b4"
+    ],
+    "en/en_US/ryan/high/en_US-ryan-high.onnx.json": [
+     4166,
+     "444ff9d6c17218a0eb1d12a20559d869"
+    ],
+    "en/en_US/ryan/high/MODEL_CARD": [
+     265,
+     "9c966517ed0bfbffbfdb218e99dbeadd"
+    ]
+   }
+  },
+  "en_US-ryan-low": {
+   "name": "ryan",
+   "language": "en_US",
+   "quality": "low",
+   "speakers": [],
+   "files": {
+    "en/en_US/ryan/low/en_US-ryan-low.onnx": [
+     63104526,
+     "32f6a995d6d561cd040b20a76f4edb1e"
+    ],
+    "en/en_US/ryan/low/en_US-ryan-low.onnx.json": [
+     4165,
+     "38eb0602e1f8bf627a0d9a747723cbf6"
+    ],
+    "en/en_US/ryan/low/MODEL_CARD": [
+     263,
+     "030252d21b0bd1048c37a9eb7f94eb17"
+    ]
+   }
+  },
+  "en_US-ryan-medium": {
+   "name": "ryan",
+   "language": "en_US",
+   "quality": "medium",
+   "speakers": [],
+   "files": {
+    "en/en_US/ryan/medium/en_US-ryan-medium.onnx": [
+     63201294,
+     "8f06d3aff8ded5a7f13f907e6bec32ac"
+    ],
+    "en/en_US/ryan/medium/en_US-ryan-medium.onnx.json": [
+     4883,
+     "f173a2b5202b3e4128ccc3ed8195306c"
+    ],
+    "en/en_US/ryan/medium/MODEL_CARD": [
+     306,
+     "79d9200481a9dcabfa1803cb9e31c28a"
+    ]
+   }
+  },
+  "en_US-sam-medium": {
+   "name": "sam",
+   "language": "en_US",
+   "quality": "medium",
+   "speakers": [],
+   "files": {
+    "en/en_US/sam/medium/en_US-sam-medium.onnx": [
+     62950044,
+     "57efcb38a3d0510051f9f55c517ccb76"
+    ],
+    "en/en_US/sam/medium/en_US-sam-medium.onnx.json": [
+     5040,
+     "a124497d09ce818f9800d16f24e1a8d1"
+    ],
+    "en/en_US/sam/medium/MODEL_CARD": [
+     354,
+     "6d703b6f41e53c4a6fb6512e91780dc0"
+    ]
+   }
+  },
+  "es_AR-daniela-high": {
+   "name": "daniela",
+   "language": "es_AR",
+   "quality": "high",
+   "speakers": [],
+   "files": {
+    "es/es_AR/daniela/high/es_AR-daniela-high.onnx": [
+     114199011,
+     "e373fb657c93877dbc438badeadff4cb"
+    ],
+    "es/es_AR/daniela/high/es_AR-daniela-high.onnx.json": [
+     7248,
+     "b68d699a1779d98ee94c0cd9a08ba95b"
+    ],
+    "es/es_AR/daniela/high/MODEL_CARD": [
+     353,
+     "1e357c5feb1d21ab92edad22503244ac"
+    ]
+   }
+  },
+  "es_ES-carlfm-x_low": {
+   "name": "carlfm",
+   "language": "es_ES",
+   "quality": "x_low",
+   "speakers": [],
+   "files": {
+    "es/es_ES/carlfm/x_low/es_ES-carlfm-x_low.onnx": [
+     28130791,
+     "4137b5aee01ea6241080fc4dbe59a8ee"
+    ],
+    "es/es_ES/carlfm/x_low/es_ES-carlfm-x_low.onnx.json": [
+     4159,
+     "f4ab058cc8b5d024f1b123d06049df22"
+    ],
+    "es/es_ES/carlfm/x_low/MODEL_CARD": [
+     250,
+     "19cb47bbe9e07e8d7937cfd39027d3a9"
+    ]
+   }
+  },
+  "es_ES-davefx-medium": {
+   "name": "davefx",
+   "language": "es_ES",
+   "quality": "medium",
+   "speakers": [],
+   "files": {
+    "es/es_ES/davefx/medium/es_ES-davefx-medium.onnx": [
+     63201294,
+     "dc515cd4ecc5f6f72fe14a941188fc9c"
+    ],
+    "es/es_ES/davefx/medium/es_ES-davefx-medium.onnx.json": [
+     4817,
+     "dd157b5eaf6930bf949cf416d9a9307a"
+    ],
+    "es/es_ES/davefx/medium/MODEL_CARD": [
+     276,
+     "980f3ebe5987b10488da3a7f4a462970"
+    ]
+   }
+  },
+  "es_ES-mls_10246-low": {
+   "name": "mls_10246",
+   "language": "es_ES",
+   "quality": "low",
+   "speakers": [],
+   "files": {
+    "es/es_ES/mls_10246/low/es_ES-mls_10246-low.onnx": [
+     63104526,
+     "ab8e93c9d2714fd4481fbca4e2a38891"
+    ],
+    "es/es_ES/mls_10246/low/es_ES-mls_10246-low.onnx.json": [
+     4160,
+     "8948a322c81cae2bc5fb1b9bbbc4961e"
+    ],
+    "es/es_ES/mls_10246/low/MODEL_CARD": [
+     257,
+     "a345cefedda92347f53ea9a84d1b3983"
+    ]
+   }
+  },
+  "es_ES-mls_9972-low": {
+   "name": "mls_9972",
+   "language": "es_ES",
+   "quality": "low",
+   "speakers": [],
+   "files": {
+    "es/es_ES/mls_9972/low/es_ES-mls_9972-low.onnx": [
+     63104526,
+     "587f2fc38dc3f582e771c3748465e2a2"
+    ],
+    "es/es_ES/mls_9972/low/es_ES-mls_9972-low.onnx.json": [
+     4159,
+     "97195bce39639d77af82c9c9c2110620"
+    ],
+    "es/es_ES/mls_9972/low/MODEL_CARD": [
+     256,
+     "4ba8c18ce72a202a49312ee1914ca6b0"
+    ]
+   }
+  },
+  "es_ES-sharvard-medium": {
+   "name": "sharvard",
+   "language": "es_ES",
+   "quality": "medium",
+   "speakers": [
+    "M",
+    "F"
+   ],
+   "files": {
+    "es/es_ES/sharvard/medium/es_ES-sharvard-medium.onnx": [
+     76733615,
+     "77e6f9c26e92799fb04bb90b46bf1834"
+    ],
+    "es/es_ES/sharvard/medium/es_ES-sharvard-medium.onnx.json": [
+     4903,
+     "e49cab310ce362145f7d94b347c291ff"
+    ],
+    "es/es_ES/sharvard/medium/MODEL_CARD": [
+     392,
+     "b600a21381af84fa21b29f519a3a829a"
+    ]
+   }
+  },
+  "es_MX-ald-medium": {
+   "name": "ald",
+   "language": "es_MX",
+   "quality": "medium",
+   "speakers": [],
+   "files": {
+    "es/es_MX/ald/medium/es_MX-ald-medium.onnx": [
+     63201294,
+     "86374058e59b41ac3b7fe4181e1daad6"
+    ],
+    "es/es_MX/ald/medium/es_MX-ald-medium.onnx.json": [
+     4878,
+     "aedc07cd37e61360144f04aebb05f7dd"
+    ],
+    "es/es_MX/ald/medium/MODEL_CARD": [
+     320,
+     "a858af3698e0c7cda6c9ad5d0d11b651"
+    ]
+   }
+  },
+  "es_MX-ald-x_low": {
+   "name": "ald",
+   "language": "es_MX",
+   "quality": "x_low",
+   "speakers": [],
+   "files": {
+    "es/es_MX/ald/x_low/es_MX-ald-x_low.onnx": [
+     20986952,
+     "b463f8c0972f28f89494961137cd2dc1"
+    ],
+    "es/es_MX/ald/x_low/es_MX-ald-x_low.onnx.json": [
+     4877,
+     "0e53a2c435987374e7ad3cee27e6f4f2"
+    ],
+    "es/es_MX/ald/x_low/MODEL_CARD": [
+     589,
+     "35f4d2959d779232c948c1049ae30c08"
+    ]
+   }
+  },
+  "es_MX-claude-high": {
+   "name": "claude",
+   "language": "es_MX",
+   "quality": "high",
+   "speakers": [],
+   "files": {
+    "es/es_MX/claude/high/es_MX-claude-high.onnx": [
+     63122309,
+     "cb1966e0ff20ca3aa010f6c9a0ce296a"
+    ],
+    "es/es_MX/claude/high/es_MX-claude-high.onnx.json": [
+     4963,
+     "36882201922fabb409f18d284af3eddd"
+    ],
+    "es/es_MX/claude/high/MODEL_CARD": [
+     247,
+     "bca99dc9b9a6c8f2f8563d73d52c4a3b"
+    ]
+   }
+  },
+  "fr_FR-gilles-low": {
+   "name": "gilles",
+   "language": "fr_FR",
+   "quality": "low",
+   "speakers": [],
+   "files": {
+    "fr/fr_FR/gilles/low/fr_FR-gilles-low.onnx": [
+     63104526,
+     "f984386d1f0927597f09a3ec10b11b5d"
+    ],
+    "fr/fr_FR/gilles/low/fr_FR-gilles-low.onnx.json": [
+     4158,
+     "38b1775fef8b9de50f15f63c5d8b8643"
+    ],
+    "fr/fr_FR/gilles/low/MODEL_CARD": [
+     300,
+     "9317af9efdb0d9986d42357b180f06e2"
+    ]
+   }
+  },
+  "fr_FR-mls-medium": {
+   "name": "mls",
+   "language": "fr_FR",
+   "quality": "medium",
+   "speakers": [
+    "1840",
+    "3698",
+    "123",
+    "1474",
+    "12709",
+    "7423",
+    "9242",
+    "8778",
+    "3060",
+    "4512",
+    "6249",
+    "12541",
+    "13634",
+    "10065",
+    "6128",
+    "5232",
+    "5764",
+    "12713",
+    "12823",
+    "6070",
+    "12501",
+    "9121",
+    "1649",
+    "2776",
+    "11772",
+    "5612",
+    "11822",
+    "1590",
+    "5525",
+    "10827",
+    "1243",
+    "13142",
+    "62",
+    "13177",
+    "10620",
+    "8102",
+    "8582",
+    "11875",
+    "7239",
+    "9854",
+    "7377",
+    "10082",
+    "12512",
+    "1329",
+    "2506",
+    "6856",
+    "10058",
+    "103",
+    "14",
+    "6381",
+    "1664",
+    "11954",
+    "66",
+    "1127",
+    "3270",
+    "13611",
+    "13658",
+    "12968",
+    "1989",
+    "12981",
+    "7193",
+    "6348",
+    "7679",
+    "2284",
+    "3182",
+    "3503",
+    "2033",
+    "2771",
+    "7614",
+    "125",
+    "3204",
+    "5595",
+    "5553",
+    "694",
+    "1624",
+    "1887",
+    "2926",
+    "7150",
+    "3190",
+    "3344",
+    "4699",
+    "1798",
+    "1745",
+    "5077",
+    "753",
+    "52",
+    "4174",
+    "4018",
+    "12899",
+    "1844",
+    "4396",
+    "1817",
+    "2155",
+    "2946",
+    "4336",
+    "4609",
+    "1977",
+    "10957",
+    "204",
+    "4650",
+    "5295",
+    "5968",
+    "4744",
+    "2825",
+    "9804",
+    "707",
+    "30",
+    "115",
+    "5840",
+    "2587",
+    "2607",
+    "2544",
+    "28",
+    "27",
+    "177",
+    "112",
+    "94",
+    "2596",
+    "3595",
+    "7032",
+    "7848",
+    "11247",
+    "7439",
+    "2904",
+    "6362"
+   ],
+   "files": {
+    "fr/fr_FR/mls/medium/fr_FR-mls-medium.onnx": [
+     76733750,
+     "87831389d3ae92347d91e38b0c57add9"
+    ],
+    "fr/fr_FR/mls/medium/fr_FR-mls-medium.onnx.json": [
+     7036,
+     "be41a30aab03788f5e5c4fe51620ccbe"
+    ],
+    "fr/fr_FR/mls/medium/MODEL_CARD": [
+     222,
+     "88d84c1c548aa27c1d119d2964f8fcf0"
+    ]
+   }
+  },
+  "fr_FR-mls_1840-low": {
+   "name": "mls_1840",
+   "language": "fr_FR",
+   "quality": "low",
+   "speakers": [],
+   "files": {
+    "fr/fr_FR/mls_1840/low/fr_FR-mls_1840-low.onnx": [
+     63104526,
+     "1873b5d95cb0aad9909d32d1747ae72b"
+    ],
+    "fr/fr_FR/mls_1840/low/fr_FR-mls_1840-low.onnx.json": [
+     4160,
+     "eb0a76447f47f9114f832b1a0da9a8b3"
+    ],
+    "fr/fr_FR/mls_1840/low/MODEL_CARD": [
+     257,
+     "35d860ab0a8497966c73da525728e711"
+    ]
+   }
+  },
+  "fr_FR-siwis-low": {
+   "name": "siwis",
+   "language": "fr_FR",
+   "quality": "low",
+   "speakers": [],
+   "files": {
+    "fr/fr_FR/siwis/low/fr_FR-siwis-low.onnx": [
+     28130791,
+     "fcb614122005d70f27e4e61e58b4bb56"
+    ],
+    "fr/fr_FR/siwis/low/fr_FR-siwis-low.onnx.json": [
+     4157,
+     "5222111c6eaa632c7ea01a5a8938e5e1"
+    ],
+    "fr/fr_FR/siwis/low/MODEL_CARD": [
+     274,
+     "5d4a6b6e8d4a476e9b415ec0c1f030da"
+    ]
+   }
+  },
+  "fr_FR-siwis-medium": {
+   "name": "siwis",
+   "language": "fr_FR",
+   "quality": "medium",
+   "speakers": [],
+   "files": {
+    "fr/fr_FR/siwis/medium/fr_FR-siwis-medium.onnx": [
+     63201294,
+     "20e876e8c839e9b11a26085858f2300c"
+    ],
+    "fr/fr_FR/siwis/medium/fr_FR-siwis-medium.onnx.json": [
+     4875,
+     "a407e7e6901feb79c2ea2a5466076cce"
+    ],
+    "fr/fr_FR/siwis/medium/MODEL_CARD": [
+     284,
+     "2b9ea48b15e9e1fd25f95b415caaf66f"
+    ]
+   }
+  },
+  "fr_FR-tom-medium": {
+   "name": "tom",
+   "language": "fr_FR",
+   "quality": "medium",
+   "speakers": [],
+   "files": {
+    "fr/fr_FR/tom/medium/fr_FR-tom-medium.onnx": [
+     63511038,
+     "5b460c2394a871e675f5c798af149412"
+    ],
+    "fr/fr_FR/tom/medium/fr_FR-tom-medium.onnx.json": [
+     4959,
+     "964d58602df7adf76c2401b070f68ea2"
+    ],
+    "fr/fr_FR/tom/medium/MODEL_CARD": [
+     233,
+     "d82342c0c27cfbe9342814c7da46cb83"
+    ]
+   }
+  },
+  "fr_FR-upmc-medium": {
+   "name": "upmc",
+   "language": "fr_FR",
+   "quality": "medium",
+   "speakers": [
+    "jessica",
+    "pierre"
+   ],
+   "files": {
+    "fr/fr_FR/upmc/medium/fr_FR-upmc-medium.onnx": [
+     76733615,
+     "6837ede9408c7e1b39fa4a126af9e865"
+    ],
+    "fr/fr_FR/upmc/medium/fr_FR-upmc-medium.onnx.json": [
+     4996,
+     "574571ae93aba72dbd159582981037da"
+    ],
+    "fr/fr_FR/upmc/medium/MODEL_CARD": [
+     316,
+     "9a49df5c79d89290ac626ebe08f05830"
+    ]
+   }
+  },
+  "it_IT-paola-medium": {
+   "name": "paola",
+   "language": "it_IT",
+   "quality": "medium",
+   "speakers": [],
+   "files": {
+    "it/it_IT/paola/medium/it_IT-paola-medium.onnx": [
+     63511038,
+     "3a44e73b12ca5d0c21a72e388b5847c8"
+    ],
+    "it/it_IT/paola/medium/it_IT-paola-medium.onnx.json": [
+     7099,
+     "cd471a3757c88a7a4baee6207248b5d5"
+    ],
+    "it/it_IT/paola/medium/MODEL_CARD": [
+     303,
+     "436971e8acb0a92dd8dbc42542e59d03"
+    ]
+   }
+  },
+  "it_IT-riccardo-x_low": {
+   "name": "riccardo",
+   "language": "it_IT",
+   "quality": "x_low",
+   "speakers": [],
+   "files": {
+    "it/it_IT/riccardo/x_low/it_IT-riccardo-x_low.onnx": [
+     28130791,
+     "2c564b67f6bfaf3ad02d28ab528929b8"
+    ],
+    "it/it_IT/riccardo/x_low/it_IT-riccardo-x_low.onnx.json": [
+     4161,
+     "ed24cd550b79acbdc337e519849e9636"
+    ],
+    "it/it_IT/riccardo/x_low/MODEL_CARD": [
+     260,
+     "3e70f29ab998ac0380edc0cec7395e80"
+    ]
+   }
+  },
+  "it_IT-serena-high": {
+   "name": "serena",
+   "language": "it_IT",
+   "quality": "high",
+   "speakers": [],
+   "files": {
+    "it/it_IT/serena/high/it_IT-serena-high.onnx": [
+     114204024,
+     "0b4d9553883e439fd7bda5475e820bfe"
+    ],
+    "it/it_IT/serena/high/it_IT-serena-high.onnx.json": [
+     5252,
+     "15ba3705d51c879d7290cb5bf9826d96"
+    ],
+    "it/it_IT/serena/high/MODEL_CARD": [
+     262,
+     "57b7f0e0015fabf9dae95e45cf1511e5"
+    ]
+   }
+  },
+  "it_IT-serena-medium": {
+   "name": "serena",
+   "language": "it_IT",
+   "quality": "medium",
+   "speakers": [],
+   "files": {
+    "it/it_IT/serena/medium/it_IT-serena-medium.onnx": [
+     63516051,
+     "f8c82f1139dfa382686bd7564a633400"
+    ],
+    "it/it_IT/serena/medium/it_IT-serena-medium.onnx.json": [
+     5254,
+     "a0b3d407bc039d501219857e5aa0e34e"
+    ],
+    "it/it_IT/serena/medium/MODEL_CARD": [
+     266,
+     "108f8227a5cefedb6223159e94fbbdff"
+    ]
+   }
+  },
+  "nl_BE-nathalie-medium": {
+   "name": "nathalie",
+   "language": "nl_BE",
+   "quality": "medium",
+   "speakers": [],
+   "files": {
+    "nl/nl_BE/nathalie/medium/nl_BE-nathalie-medium.onnx": [
+     63201294,
+     "ab0c38b5f66764b59ad9e3e98b1c2172"
+    ],
+    "nl/nl_BE/nathalie/medium/nl_BE-nathalie-medium.onnx.json": [
+     4879,
+     "13c6e6c9511447e1906c25748a93f0bd"
+    ],
+    "nl/nl_BE/nathalie/medium/MODEL_CARD": [
+     284,
+     "ff335f87ca41a3f89180781498e02635"
+    ]
+   }
+  },
+  "nl_BE-nathalie-x_low": {
+   "name": "nathalie",
+   "language": "nl_BE",
+   "quality": "x_low",
+   "speakers": [],
+   "files": {
+    "nl/nl_BE/nathalie/x_low/nl_BE-nathalie-x_low.onnx": [
+     20628813,
+     "4a00803b60caecad30ea612bcd9f9344"
+    ],
+    "nl/nl_BE/nathalie/x_low/nl_BE-nathalie-x_low.onnx.json": [
+     4163,
+     "5307e9c8398ab02060611bb9c2e0f137"
+    ],
+    "nl/nl_BE/nathalie/x_low/MODEL_CARD": [
+     246,
+     "5df62094bde427374223f91f44476392"
+    ]
+   }
+  },
+  "nl_BE-rdh-medium": {
+   "name": "rdh",
+   "language": "nl_BE",
+   "quality": "medium",
+   "speakers": [],
+   "files": {
+    "nl/nl_BE/rdh/medium/nl_BE-rdh-medium.onnx": [
+     63104526,
+     "33d3469d745677ec4d7e96eb4145b09e"
+    ],
+    "nl/nl_BE/rdh/medium/nl_BE-rdh-medium.onnx.json": [
+     4159,
+     "4a7629a2d00a62e72b8692f7a19135f1"
+    ],
+    "nl/nl_BE/rdh/medium/MODEL_CARD": [
+     244,
+     "dc4487b06fcef6ff270c852ce12947b9"
+    ]
+   }
+  },
+  "nl_BE-rdh-x_low": {
+   "name": "rdh",
+   "language": "nl_BE",
+   "quality": "x_low",
+   "speakers": [],
+   "files": {
+    "nl/nl_BE/rdh/x_low/nl_BE-rdh-x_low.onnx": [
+     20628813,
+     "7d60d0de9ad9ec11a1d293665743afda"
+    ],
+    "nl/nl_BE/rdh/x_low/nl_BE-rdh-x_low.onnx.json": [
+     4158,
+     "d222d7fa8654d49e3b35c640cc28891f"
+    ],
+    "nl/nl_BE/rdh/x_low/MODEL_CARD": [
+     242,
+     "6d0157bcd5ff281717e663d56dab980e"
+    ]
+   }
+  },
+  "nl_NL-alex-medium": {
+   "name": "alex",
+   "language": "nl_NL",
+   "quality": "medium",
+   "speakers": [],
+   "files": {
+    "nl/nl_NL/alex/medium/nl_NL-alex-medium.onnx": [
+     63531476,
+     "34c3e80cedc491e5d943091cd1b45192"
+    ],
+    "nl/nl_NL/alex/medium/nl_NL-alex-medium.onnx.json": [
+     4965,
+     "ec40f2446d93f305ca20a729f6de6827"
+    ],
+    "nl/nl_NL/alex/medium/MODEL_CARD": [
+     268,
+     "bf70f496e459d2007038a479a39692ab"
+    ]
+   }
+  },
+  "nl_NL-mls-medium": {
+   "name": "mls",
+   "language": "nl_NL",
+   "quality": "medium",
+   "speakers": [
+    "2450",
+    "1724",
+    "1666",
+    "5809",
+    "496",
+    "2506",
+    "7432",
+    "3619",
+    "4429",
+    "3798",
+    "12500",
+    "10587",
+    "2951",
+    "1775",
+    "9861",
+    "880",
+    "3034",
+    "2825",
+    "5438",
+    "3245",
+    "4396",
+    "11290",
+    "11936",
+    "6916",
+    "10294",
+    "10079",
+    "7588",
+    "7579",
+    "123",
+    "3024",
+    "960",
+    "10984",
+    "2792",
+    "7723",
+    "4174",
+    "2981",
+    "5764",
+    "6513",
+    "7884",
+    "6697",
+    "12749",
+    "11157",
+    "2239",
+    "10879",
+    "1085",
+    "8480",
+    "8331",
+    "6282",
+    "10632",
+    "2602",
+    "5367",
+    "11472"
+   ],
+   "files": {
+    "nl/nl_NL/mls/medium/nl_NL-mls-medium.onnx": [
+     76584246,
+     "f1d4b1452ccfdac24be72085b2b6b55c"
+    ],
+    "nl/nl_NL/mls/medium/nl_NL-mls-medium.onnx.json": [
+     5856,
+     "1915807d7cb85274ba957846370fff39"
+    ],
+    "nl/nl_NL/mls/medium/MODEL_CARD": [
+     225,
+     "6e5d961780907a4d7746eada893b8eca"
+    ]
+   }
+  },
+  "nl_NL-mls_5809-low": {
+   "name": "mls_5809",
+   "language": "nl_NL",
+   "quality": "low",
+   "speakers": [],
+   "files": {
+    "nl/nl_NL/mls_5809/low/nl_NL-mls_5809-low.onnx": [
+     63104526,
+     "e69130a776b04c9962a1fefb4878d7d9"
+    ],
+    "nl/nl_NL/mls_5809/low/nl_NL-mls_5809-low.onnx.json": [
+     4165,
+     "b927009215c55c28654ddbc7b86674c2"
+    ],
+    "nl/nl_NL/mls_5809/low/MODEL_CARD": [
+     261,
+     "ac4b35e581cea8418909947a29a671bb"
+    ]
+   }
+  },
+  "nl_NL-mls_7432-low": {
+   "name": "mls_7432",
+   "language": "nl_NL",
+   "quality": "low",
+   "speakers": [],
+   "files": {
+    "nl/nl_NL/mls_7432/low/nl_NL-mls_7432-low.onnx": [
+     63104526,
+     "044b69d583e191203997761434607273"
+    ],
+    "nl/nl_NL/mls_7432/low/nl_NL-mls_7432-low.onnx.json": [
+     4165,
+     "4d6ecdff8b7cd39e8f7137983140cf1c"
+    ],
+    "nl/nl_NL/mls_7432/low/MODEL_CARD": [
+     260,
+     "5d8ee8e955f077fc99cac61191d00892"
+    ]
+   }
+  },
+  "nl_NL-pim-medium": {
+   "name": "pim",
+   "language": "nl_NL",
+   "quality": "medium",
+   "speakers": [],
+   "files": {
+    "nl/nl_NL/pim/medium/nl_NL-pim-medium.onnx": [
+     63516050,
+     "190b3e6463a931d3c583d2fa7cd0e4a0"
+    ],
+    "nl/nl_NL/pim/medium/nl_NL-pim-medium.onnx.json": [
+     5037,
+     "c4d22097fefa2afe275b9bb6ff4db865"
+    ],
+    "nl/nl_NL/pim/medium/MODEL_CARD": [
+     277,
+     "5ba403aa80f84c1c7cbbb1063ee32db1"
+    ]
+   }
+  },
+  "nl_NL-ronnie-medium": {
+   "name": "ronnie",
+   "language": "nl_NL",
+   "quality": "medium",
+   "speakers": [],
+   "files": {
+    "nl/nl_NL/ronnie/medium/nl_NL-ronnie-medium.onnx": [
+     62950044,
+     "f74c8e7779cb05f935367d661de5b380"
+    ],
+    "nl/nl_NL/ronnie/medium/nl_NL-ronnie-medium.onnx.json": [
+     5040,
+     "6bd4d32724d8c68926ce7b5012370e61"
+    ],
+    "nl/nl_NL/ronnie/medium/MODEL_CARD": [
+     280,
+     "4b43c166abf3abdb99063e9187653ab4"
+    ]
+   }
+  },
+  "pl_PL-bass-high": {
+   "name": "bass",
+   "language": "pl_PL",
+   "quality": "high",
+   "speakers": [],
+   "files": {
+    "pl/pl_PL/bass/high/pl_PL-bass-high.onnx": [
+     114204024,
+     "427c7c0975ee21cea29db0f58f827883"
+    ],
+    "pl/pl_PL/bass/high/pl_PL-bass-high.onnx.json": [
+     4954,
+     "0a121543c2a697ddb48a74bbdd0fbbe9"
+    ],
+    "pl/pl_PL/bass/high/MODEL_CARD": [
+     289,
+     "53b729f8209e4fc98d55c299055d79b5"
+    ]
+   }
+  },
+  "pl_PL-darkman-medium": {
+   "name": "darkman",
+   "language": "pl_PL",
+   "quality": "medium",
+   "speakers": [],
+   "files": {
+    "pl/pl_PL/darkman/medium/pl_PL-darkman-medium.onnx": [
+     63201294,
+     "27bf2d71e934b112657544fd0b100a7a"
+    ],
+    "pl/pl_PL/darkman/medium/pl_PL-darkman-medium.onnx.json": [
+     4816,
+     "1c13180312cca98cb75ca39b31972056"
+    ],
+    "pl/pl_PL/darkman/medium/MODEL_CARD": [
+     277,
+     "1a570e4294182ab00ca0e62f343f7279"
+    ]
+   }
+  },
+  "pl_PL-gosia-medium": {
+   "name": "gosia",
+   "language": "pl_PL",
+   "quality": "medium",
+   "speakers": [],
+   "files": {
+    "pl/pl_PL/gosia/medium/pl_PL-gosia-medium.onnx": [
+     63201294,
+     "ecf817530e575025166e454adde1f382"
+    ],
+    "pl/pl_PL/gosia/medium/pl_PL-gosia-medium.onnx.json": [
+     4814,
+     "e57055b9eec14e570617af2b716bd5c3"
+    ],
+    "pl/pl_PL/gosia/medium/MODEL_CARD": [
+     275,
+     "ff04633302a79cee848d97bfd4f18791"
+    ]
+   }
+  },
+  "pl_PL-mc_speech-medium": {
+   "name": "mc_speech",
+   "language": "pl_PL",
+   "quality": "medium",
+   "speakers": [],
+   "files": {
+    "pl/pl_PL/mc_speech/medium/pl_PL-mc_speech-medium.onnx": [
+     63201294,
+     "a927e2f2c882bb40cbc2e5f3356ce19b"
+    ],
+    "pl/pl_PL/mc_speech/medium/pl_PL-mc_speech-medium.onnx.json": [
+     4961,
+     "3f506e68bb9531b11e94e5f5dda5dd21"
+    ],
+    "pl/pl_PL/mc_speech/medium/MODEL_CARD": [
+     296,
+     "affe6073af7777237f73d0768103547e"
+    ]
+   }
+  },
+  "pl_PL-mls_6892-low": {
+   "name": "mls_6892",
+   "language": "pl_PL",
+   "quality": "low",
+   "speakers": [],
+   "files": {
+    "pl/pl_PL/mls_6892/low/pl_PL-mls_6892-low.onnx": [
+     63104526,
+     "8590d8e979292ca35d20e6e123bfa612"
+    ],
+    "pl/pl_PL/mls_6892/low/pl_PL-mls_6892-low.onnx.json": [
+     4157,
+     "7da3504b7726d6a7143a9265d9295fa1"
+    ],
+    "pl/pl_PL/mls_6892/low/MODEL_CARD": [
+     257,
+     "74ebc618d120896113449ad2f957b7a4"
+    ]
+   }
+  },
+  "ru_RU-denis-medium": {
+   "name": "denis",
+   "language": "ru_RU",
+   "quality": "medium",
+   "speakers": [],
+   "files": {
+    "ru/ru_RU/denis/medium/ru_RU-denis-medium.onnx": [
+     63201294,
+     "76c2f14e521fef3ed574f97ad492728e"
+    ],
+    "ru/ru_RU/denis/medium/ru_RU-denis-medium.onnx.json": [
+     4823,
+     "e3df5957c07647cab05cf9910ef3ede0"
+    ],
+    "ru/ru_RU/denis/medium/MODEL_CARD": [
+     276,
+     "baa1911124846d4474ef1e4536158cee"
+    ]
+   }
+  },
+  "ru_RU-dmitri-medium": {
+   "name": "dmitri",
+   "language": "ru_RU",
+   "quality": "medium",
+   "speakers": [],
+   "files": {
+    "ru/ru_RU/dmitri/medium/ru_RU-dmitri-medium.onnx": [
+     63201294,
+     "589ccc91745a1e2353508ff62c5941b7"
+    ],
+    "ru/ru_RU/dmitri/medium/ru_RU-dmitri-medium.onnx.json": [
+     4824,
+     "4eaf0d090190ecb8d958d40c76fd85e8"
+    ],
+    "ru/ru_RU/dmitri/medium/MODEL_CARD": [
+     277,
+     "203e4e94894ffb31722b456cab6a2259"
+    ]
+   }
+  },
+  "ru_RU-irina-medium": {
+   "name": "irina",
+   "language": "ru_RU",
+   "quality": "medium",
+   "speakers": [],
+   "files": {
+    "ru/ru_RU/irina/medium/ru_RU-irina-medium.onnx": [
+     63201294,
+     "21fbe77fdc68bdc35d7adb6bf4f52199"
+    ],
+    "ru/ru_RU/irina/medium/ru_RU-irina-medium.onnx.json": [
+     4765,
+     "e239bb7f22d5de4a44ec6b1cb6c06bb5"
+    ],
+    "ru/ru_RU/irina/medium/MODEL_CARD": [
+     271,
+     "397e67453b4ea5a95642673d0debb5ba"
+    ]
+   }
+  },
+  "ru_RU-ruslan-medium": {
+   "name": "ruslan",
+   "language": "ru_RU",
+   "quality": "medium",
+   "speakers": [],
+   "files": {
+    "ru/ru_RU/ruslan/medium/ru_RU-ruslan-medium.onnx": [
+     63201294,
+     "731eb188e63b4c57320e38047ba2d850"
+    ],
+    "ru/ru_RU/ruslan/medium/ru_RU-ruslan-medium.onnx.json": [
+     4882,
+     "ae6e273bd38d6ecb05c2d1969b24db0c"
+    ],
+    "ru/ru_RU/ruslan/medium/MODEL_CARD": [
+     313,
+     "7b50a255192cc1c44358d7cb20ddbb5c"
+    ]
+   }
+  },
+  "uk_UA-lada-x_low": {
+   "name": "lada",
+   "language": "uk_UA",
+   "quality": "x_low",
+   "speakers": [],
+   "files": {
+    "uk/uk_UA/lada/x_low/uk_UA-lada-x_low.onnx": [
+     20628813,
+     "b84110e3923d64cdd4e0056a22090557"
+    ],
+    "uk/uk_UA/lada/x_low/uk_UA-lada-x_low.onnx.json": [
+     4186,
+     "c447c945fa6abcde575333fa479e005d"
+    ],
+    "uk/uk_UA/lada/x_low/MODEL_CARD": [
+     267,
+     "8de03ca7a0aee2a1c088638ec18fdb87"
+    ]
+   }
+  },
+  "uk_UA-mykyta-high": {
+   "name": "mykyta",
+   "language": "uk_UA",
+   "quality": "high",
+   "speakers": [],
+   "files": {
+    "uk/uk_UA/mykyta/high/uk_UA-mykyta-high.onnx": [
+     114204024,
+     "a044d3c12c99ed7c4b687900b0545a6a"
+    ],
+    "uk/uk_UA/mykyta/high/uk_UA-mykyta-high.onnx.json": [
+     4904,
+     "4de596951b9faee6842ccc69a17b38a0"
+    ],
+    "uk/uk_UA/mykyta/high/MODEL_CARD": [
+     292,
+     "a82050c8a7fcbea0ca4dbc0b20de90c9"
+    ]
+   }
+  },
+  "uk_UA-oleksa-high": {
+   "name": "oleksa",
+   "language": "uk_UA",
+   "quality": "high",
+   "speakers": [],
+   "files": {
+    "uk/uk_UA/oleksa/high/uk_UA-oleksa-high.onnx": [
+     114204024,
+     "ceb6d2a5db9834a9da85abb613fa0904"
+    ],
+    "uk/uk_UA/oleksa/high/uk_UA-oleksa-high.onnx.json": [
+     4904,
+     "4b00c2134ac78e15def386b16a2a3489"
+    ],
+    "uk/uk_UA/oleksa/high/MODEL_CARD": [
+     292,
+     "e61b20c43e0804327d4e1bb79950a014"
+    ]
+   }
+  },
+  "uk_UA-tetiana-high": {
+   "name": "tetiana",
+   "language": "uk_UA",
+   "quality": "high",
+   "speakers": [],
+   "files": {
+    "uk/uk_UA/tetiana/high/uk_UA-tetiana-high.onnx": [
+     114204024,
+     "ca4750154e2d635590a41e781d482f2f"
+    ],
+    "uk/uk_UA/tetiana/high/uk_UA-tetiana-high.onnx.json": [
+     4905,
+     "26a7f64b682b9d0e3eedffbe4b23d812"
+    ],
+    "uk/uk_UA/tetiana/high/MODEL_CARD": [
+     294,
+     "bfcec9848fd731296b0bbf11905eab12"
+    ]
+   }
+  },
+  "uk_UA-ukrainian_tts-medium": {
+   "name": "ukrainian_tts",
+   "language": "uk_UA",
+   "quality": "medium",
+   "speakers": [
+    "lada",
+    "mykyta",
+    "tetiana"
+   ],
+   "files": {
+    "uk/uk_UA/ukrainian_tts/medium/uk_UA-ukrainian_tts-medium.onnx": [
+     76735663,
+     "3366c3d4f31cb77966fb14d042956b4f"
+    ],
+    "uk/uk_UA/ukrainian_tts/medium/uk_UA-ukrainian_tts-medium.onnx.json": [
+     2002,
+     "3bf9b2b1fcc8e599947cdda4af130498"
+    ],
+    "uk/uk_UA/ukrainian_tts/medium/MODEL_CARD": [
+     267,
+     "ec29babff51fdd0e2c640d371800ee3d"
+    ]
+   }
+  }
+ }
+}

@@ -1,0 +1,455 @@
+# Covers and locks (Russian), as the English library's home.yaml: opening,
+# closing, locking, and asking about them. Covers by type ("шторы",
+# "рольставни", "гаражные ворота") need no names: their device class says
+# what they are, and the area or floor named -- else the satellite's area --
+# where. When nothing of that type is in the satellite's area, every one in
+# the home is meant.
+#
+# "Жалюзи" are venetian blinds (device class blind), "рольставни" roller
+# shutters (shutter), "рулонные шторы" roller shades (shade). A lock is
+# locked with "запри" or "закрой на ключ": "закрой дверь" closes a door that
+# is a cover. What is said back takes no gender it can't know: "Открываю
+# шторы", "Запираю: Входная дверь".
+#
+# Opening, closing, setting and asking about covers come in versions
+# (variants; see README.md): by type in the satellite's area, a cover by name,
+# by type in an area or on a floor named. Locks have no versions: one is
+# locked or unlocked only by name, and "запри все двери" is every lock in the
+# home.
+title: Covers and locks
+icon: mdi:door
+
+# Commands shown together in Add a command: each one's topic.
+topics:
+  covers: {title: Blinds and covers, icon: mdi:blinds-horizontal}
+  locks: {title: Locks, icon: mdi:lock}
+
+# What the versions add to a command (merged into them with <<).
+shared:
+  cover: &cover
+    names:
+      entity: {count: 1, domains: [cover]}
+      area: {count: 1}
+    # A room with the device picks it out: the one of that name there.
+    combinations: [[entity], [entity, area]]
+  place: &place
+    names:
+      area: {count: 1}
+      floor: {count: 1}
+    needs:
+      - Add names for the areas and floors it may act in (Names page).
+  nothing_here: &nothing_here
+    - The satellite's area (set on its page) is where. When nothing of the type
+      is there, every one in the home is meant ("открой гаражные ворота" from
+      the kitchen).
+
+commands:
+  # The blinds (by type) in the satellite's area, in an area or on a floor
+  # named, or a cover by name.
+  open_covers:
+    title: Open covers
+    topic: covers
+    icon: mdi:blinds-open
+    description: открыть шторы
+    require: [[открой, откройте, открыть, подними, поднимите, поднять, раздвинь, раздвиньте]]
+    optional: [[все, всю, весь], [полностью]]
+    exclude: [закрой, закройте, опусти, опустите, задвинь, запри, отопри, замок, ключ, громкость, музыку, яркость,
+              открыт, открыта, открыто, открыты, закрыт, закрыта, закрыто, закрыты, ли]
+    lists:
+      device_class: {list: cover_classes}
+    intent:
+      name: HassTurnOn
+      slots: {domain: cover, device_class: "{{ slots.device_class }}"}
+      anywhere: true
+    verbosity: specific
+    response:
+      done: >-
+        {%- set kinds = {'awning': ['маркизу', 'маркизы'], 'blind': ['жалюзи', 'жалюзи'],
+          'curtain': ['штору', 'шторы'], 'door': ['дверь', 'двери'],
+          'garage': ['гаражные ворота', 'гаражные ворота'], 'gate': ['ворота', 'ворота'],
+          'shade': ['рулонную штору', 'рулонные шторы'], 'shutter': ['рольставни', 'рольставни'],
+          'window': ['окно', 'окна']} -%}
+        {%- set where = (' ' ~ place.said) if (slots.area or slots.floor) else '' -%}
+        Открываю {{ kinds[slots.device_class][0 if result.count == 1 else 1] }}{{ where }}.
+      no_devices: >-
+        {%- set kinds = {'awning': 'маркиз', 'blind': 'жалюзи', 'curtain': 'штор', 'door': 'дверей',
+          'garage': 'гаражных ворот', 'gate': 'ворот', 'shade': 'рулонных штор', 'shutter': 'рольставней',
+          'window': 'окон'} -%}
+        {%- set where = (' ' ~ place.said) if (slots.area or slots.floor) else '' -%}
+        Нет {{ kinds[slots.device_class] }}{{ where }}.
+    formerly: [open_cover]
+    variants:
+      here:
+        title: Open the blinds in this satellite's area
+        needs: *nothing_here
+      device:
+        <<: *cover
+        title: Open a cover by name
+        icon: mdi:window-shutter-open
+        description: открыть что-нибудь
+        lists: null
+        intent: HassTurnOn
+        # Out of sight, or what keeps people out: said.
+        verbosity: specific
+        response:
+          done:
+            brief: Открываю.
+            specific: "Открываю: {{ names.get(slots.entity[0], state_attr(slots.entity[0], 'friendly_name')) }}."
+        needs:
+          - Add names for the covers it may open (Names page).
+      place:
+        <<: *place
+        title: Open the blinds in an area or floor
+        combinations: [[area, device_class], [floor, device_class]]
+
+  close_covers:
+    title: Close covers
+    topic: covers
+    icon: mdi:blinds
+    description: закрыть шторы
+    require: [[закрой, закройте, закрыть, опусти, опустите, опустить, задвинь, задвиньте]]
+    optional: [[все, всю, весь], [полностью]]
+    # "Закрой дверь на ключ" locks it.
+    exclude: [открой, откройте, подними, раздвинь, на ключ, на замок, запри, отопри, замок, громкость, музыку,
+              яркость, открыт, открыта, открыто, открыты, закрыт, закрыта, закрыто, закрыты, ли]
+    lists:
+      device_class: {list: cover_classes}
+    intent:
+      name: HassTurnOff
+      slots: {domain: cover, device_class: "{{ slots.device_class }}"}
+      anywhere: true
+    verbosity: specific
+    response:
+      done: >-
+        {%- set kinds = {'awning': ['маркизу', 'маркизы'], 'blind': ['жалюзи', 'жалюзи'],
+          'curtain': ['штору', 'шторы'], 'door': ['дверь', 'двери'],
+          'garage': ['гаражные ворота', 'гаражные ворота'], 'gate': ['ворота', 'ворота'],
+          'shade': ['рулонную штору', 'рулонные шторы'], 'shutter': ['рольставни', 'рольставни'],
+          'window': ['окно', 'окна']} -%}
+        {%- set where = (' ' ~ place.said) if (slots.area or slots.floor) else '' -%}
+        Закрываю {{ kinds[slots.device_class][0 if result.count == 1 else 1] }}{{ where }}.
+      no_devices: >-
+        {%- set kinds = {'awning': 'маркиз', 'blind': 'жалюзи', 'curtain': 'штор', 'door': 'дверей',
+          'garage': 'гаражных ворот', 'gate': 'ворот', 'shade': 'рулонных штор', 'shutter': 'рольставней',
+          'window': 'окон'} -%}
+        {%- set where = (' ' ~ place.said) if (slots.area or slots.floor) else '' -%}
+        Нет {{ kinds[slots.device_class] }}{{ where }}.
+    formerly: [close_cover]
+    variants:
+      here:
+        title: Close the blinds in this satellite's area
+        needs: *nothing_here
+      device:
+        <<: *cover
+        title: Close a cover by name
+        icon: mdi:window-shutter
+        description: закрыть что-нибудь
+        lists: null
+        intent: HassTurnOff
+        # Out of sight, or what keeps people out: said.
+        verbosity: specific
+        response:
+          done:
+            brief: Закрываю.
+            specific: "Закрываю: {{ names.get(slots.entity[0], state_attr(slots.entity[0], 'friendly_name')) }}."
+        needs:
+          - Add names for the covers it may close (Names page).
+      place:
+        <<: *place
+        title: Close the blinds in an area or floor
+        combinations: [[area, device_class], [floor, device_class]]
+
+  # "Открой шторы на 50 процентов": 100 is open, 0 closed. Only covers that
+  # can be set to a position are (supports); the others there are left out.
+  cover_position:
+    title: Set covers to a position
+    topic: covers
+    icon: mdi:blinds-horizontal
+    description: установить шторы в положение
+    require: [[открой, откройте, закрой, закройте, подними, поднимите, опусти, опустите, поставь, поставьте, установи,
+               установите, выставь, выставьте]]
+    optional: [[все, всю, весь], [на, до], [процентов, процента, процент]]
+    exclude: [запри, отопри, ключ, замок, громкость, музыку, яркость, свет, температуру, градусов, градуса,
+              открыт, открыта, открыто, открыты, закрыт, закрыта, закрыто, закрыты, ли]
+    lists:
+      device_class: {list: cover_classes}
+    number: percentage
+    supports: position
+    intent:
+      name: HassSetPosition
+      slots: {position: "{{ slots.percentage }}", domain: cover, device_class: "{{ slots.device_class }}"}
+      anywhere: true
+    verbosity: specific
+    response:
+      done: >-
+        {%- set kinds = {'awning': ['маркизу', 'маркизы'], 'blind': ['жалюзи', 'жалюзи'],
+          'curtain': ['штору', 'шторы'], 'door': ['дверь', 'двери'],
+          'garage': ['гаражные ворота', 'гаражные ворота'], 'gate': ['ворота', 'ворота'],
+          'shade': ['рулонную штору', 'рулонные шторы'], 'shutter': ['рольставни', 'рольставни'],
+          'window': ['окно', 'окна']} -%}
+        {%- set where = (' ' ~ place.said) if (slots.area or slots.floor) else '' -%}
+        {%- set p = slots.percentage | int -%}
+        {%- set word = 'процент' if p % 10 == 1 and p % 100 != 11 else
+          ('процента' if p % 10 in [2, 3, 4] and (p % 100 < 12 or p % 100 > 14) else 'процентов') -%}
+        Выставляю {{ kinds[slots.device_class][0 if result.count == 1 else 1] }}{{ where }} на {{ p }} {{ word }}.
+      no_devices: >-
+        {%- set kinds = {'awning': 'маркиз', 'blind': 'жалюзи', 'curtain': 'штор', 'door': 'дверей',
+          'garage': 'гаражных ворот', 'gate': 'ворот', 'shade': 'рулонных штор', 'shutter': 'рольставней',
+          'window': 'окон'} -%}
+        {%- set where = (' ' ~ place.said) if (slots.area or slots.floor) else '' -%}
+        Нет {{ kinds[slots.device_class] }}{{ where }}.
+      not_supported: >-
+        {%- set kinds = {'awning': 'Маркизы', 'blind': 'Жалюзи', 'curtain': 'Шторы', 'door': 'Двери',
+          'garage': 'Гаражные ворота', 'gate': 'Ворота', 'shade': 'Рулонные шторы', 'shutter': 'Рольставни',
+          'window': 'Окна'} -%}
+        {%- set where = (' ' ~ place.said) if (slots.area or slots.floor) else '' -%}
+        {{ kinds[slots.device_class] }}{{ where }} нельзя выставить в положение.
+    variants:
+      here:
+        title: Set the blinds in this satellite's area to a position
+        needs: *nothing_here
+      device:
+        <<: *cover
+        title: Set a cover to a position by name
+        icon: mdi:window-shutter-settings
+        description: установить что-нибудь в положение
+        lists: null
+        combinations: [[entity, percentage], [entity, area, percentage]]
+        intent:
+          name: HassSetPosition
+          slots: {position: "{{ slots.percentage }}"}
+        response:
+          done: >-
+            {%- set p = slots.percentage | int -%}
+            {%- set word = 'процент' if p % 10 == 1 and p % 100 != 11 else
+              ('процента' if p % 10 in [2, 3, 4] and (p % 100 < 12 or p % 100 > 14) else 'процентов') -%}
+            Выставляю на {{ p }} {{ word }}: {{ names.get(slots.entity[0], state_attr(slots.entity[0], 'friendly_name')) }}.
+        needs:
+          - Add names for the covers it may set (Names page).
+      place:
+        <<: *place
+        title: Set the blinds in an area or floor to a position
+        combinations: [[area, device_class, percentage], [floor, device_class, percentage]]
+
+  lock:
+    title: Lock a lock
+    topic: locks
+    icon: mdi:lock
+    description: запереть дверь
+    require: [[запри, заприте, запереть, заблокируй, заблокируйте, закрой на ключ, закрой ... на ключ,
+               закрой на замок, закрой ... на замок]]
+    exclude: [отопри, отоприте, разблокируй, все, заперт, заперта, заперто, заперты, ли]
+    names:
+      entity: {count: 1, domains: [lock]}
+      area: {count: 1}
+    # A room with the device picks it out: the one of that name there.
+    combinations: [[entity], [entity, area]]
+    intent: HassTurnOn
+    # Out of sight, or what keeps people out: said.
+    verbosity: specific
+    response:
+      done:
+        brief: Запираю.
+        specific: "Запираю: {{ names.get(slots.entity[0], state_attr(slots.entity[0], 'friendly_name')) }}."
+    needs:
+      - Add names for the locks it may lock (Names page).
+
+  unlock:
+    title: Unlock a lock
+    topic: locks
+    icon: mdi:lock-open-variant
+    description: отпереть дверь
+    require: [[отопри, отоприте, отпереть, разблокируй, разблокируйте, открой замок, открой ... замок]]
+    exclude: [запри, заблокируй, заперт, заперта, заперто, заперты, отперт, отперта, ли]
+    names:
+      entity: {count: 1, domains: [lock]}
+      area: {count: 1}
+    # A room with the device picks it out: the one of that name there.
+    combinations: [[entity], [entity, area]]
+    intent: HassTurnOff
+    # Out of sight, or what keeps people out: said.
+    verbosity: specific
+    response:
+      done:
+        brief: Отпираю.
+        specific: "Отпираю: {{ names.get(slots.entity[0], state_attr(slots.entity[0], 'friendly_name')) }}."
+    needs:
+      - Add names for the locks it may unlock (Names). Anyone a satellite hears
+        can unlock them; turn it off in the areas that shouldn't.
+
+  lock_all:
+    title: Lock up
+    topic: locks
+    icon: mdi:shield-lock
+    description: запереть все двери
+    examples: ["запри все двери", "заблокируй все двери", "закрой все двери на ключ", "запри все", "запри все замки"]
+    require: [[запри, заприте, заблокируй, заблокируйте, закрой на ключ, закрой ... на ключ, закрой на замок,
+               закрой ... на замок], [все]]
+    optional: [[двери, замки]]
+    exclude: [отопри, разблокируй, заперты, заперто, ли]
+    intent:
+      name: HassTurnOn
+      slots: {domain: lock}
+      home: true
+    verbosity: specific
+    response: Запираю все двери.
+
+  are_covers_open:
+    title: Are covers open
+    topic: covers
+    icon: mdi:blinds-horizontal
+    description: узнать, открыты ли шторы
+    # "Шторы открыты?", "закрыто ли окно в спальне?": the state is the question.
+    optional: [[ли], [все, еще, сейчас]]
+    exclude: [открой, откройте, закрой, закройте, подними, опусти]
+    lists:
+      device_class: {list: cover_classes}
+      asked: {list: open_closed}
+    response: >-
+      {%- set kinds = {'awning': ['маркиза', 'маркизы', 'маркиз', 'f'], 'blind': ['жалюзи', 'жалюзи', 'жалюзи', 'p'],
+        'curtain': ['штора', 'шторы', 'штор', 'f'], 'door': ['дверь', 'двери', 'дверей', 'f'],
+        'garage': ['гаражные ворота', 'гаражные ворота', 'гаражных ворот', 'p'],
+        'gate': ['ворота', 'ворота', 'ворот', 'p'], 'shade': ['рулонная штора', 'рулонные шторы', 'рулонных штор', 'f'],
+        'shutter': ['рольставни', 'рольставни', 'рольставней', 'p'], 'window': ['окно', 'окна', 'окон', 'n']} -%}
+      {%- set kind = kinds[slots.device_class] -%}
+      {%- set named = slots.area or slots.floor -%}
+      {%- set ns = namespace(areas=slots.area or [], picked=[], opened=[]) -%}
+      {%- for f in slots.floor or [] -%}
+      {%- set ns.areas = ns.areas + (floor_areas(f) | list) -%}
+      {%- endfor -%}
+      {%- if not named and satellite.area_id -%}
+      {%- set ns.areas = [satellite.area_id] -%}
+      {%- endif -%}
+      {%- set where = (' ' ~ place.said) if named else '' -%}
+      {%- set every = states.cover | selectattr('entity_id', 'in', devices) | selectattr('attributes.device_class', 'defined')
+        | selectattr('attributes.device_class', 'eq', slots.device_class) | list -%}
+      {%- for s in every if devices[s.entity_id] in ns.areas -%}
+      {%- set ns.picked = ns.picked + [s] -%}
+      {%- endfor -%}
+      {%- set covers = ns.picked if ns.picked or named else every -%}
+      {%- for s in covers if s.state in ['open', 'opening'] -%}
+      {%- set ns.opened = ns.opened + [names.get(s.entity_id, s.name)] -%}
+      {%- endfor -%}
+      {%- set count = ns.opened | count -%}
+      {%- set one = covers | count == 1 -%}
+      {%- set ending = {'f': 'а', 'n': 'о', 'p': 'ы'}[kind[3]] if one else 'ы' -%}
+      {%- if not covers -%}
+      Нет {{ kind[2] }}{{ where }}.
+      {%- elif count == 0 -%}
+      {{ 'Да' if slots.asked == 'closed' else 'Нет' }}, {{ kind[0] if one else kind[1] }}{{ where }} закрыт{{ ending }}.
+      {%- else -%}
+      {{ 'Да' if slots.asked == 'open' else 'Нет' }}, открыто: {{ (ns.opened[:-1] | join(', ') ~ ' и ' ~ ns.opened[-1]) if count > 1 else ns.opened[0] }}.
+      {%- endif -%}
+    formerly: [is_cover_open]
+    variants:
+      here:
+        title: Are the blinds open in this satellite's area
+        needs: *nothing_here
+      device:
+        <<: *cover
+        title: Is a cover open, by name
+        icon: mdi:window-shutter-alert
+        description: узнать, открыто ли что-нибудь
+        lists:
+          asked: {list: open_closed}
+        combinations: [[entity, asked], [entity, area, asked]]
+        response: >-
+          {%- set e = slots.entity[0] -%}
+          {%- set name = names.get(e, state_attr(e, 'friendly_name')) or e -%}
+          {%- set last = (name.split(' ')[0] | lower)[-1:] -%}
+          {%- set g = 'f' if last in ['а', 'я'] else ('n' if last in ['о', 'е'] else ('p' if last in ['и', 'ы'] else 'm')) -%}
+          {%- set ending = {'m': '', 'f': 'а', 'n': 'о', 'p': 'ы'}[g] -%}
+          {%- set state = states(e) -%}
+          {%- set words = {'open': 'открыт' ~ ending, 'closed': 'закрыт' ~ ending,
+            'opening': 'открывается' if g != 'p' else 'открываются', 'closing': 'закрывается' if g != 'p' else 'закрываются',
+            'unavailable': 'недоступ' ~ ({'m': 'ен', 'f': 'на', 'n': 'но', 'p': 'ны'}[g])} -%}
+          {%- set said = name ~ ' ' ~ words.get(state, 'в неизвестном состоянии') ~ '.' -%}
+          {%- if state in ['open', 'closed'] -%}
+          {{ 'Да' if state == slots.asked else 'Нет' }}, {{ said }}
+          {%- else -%}
+          {{ said }}
+          {%- endif -%}
+        needs:
+          - Add names for the covers it may ask about (Names page).
+      place:
+        <<: *place
+        title: Are the blinds open in an area or floor
+        combinations: [[area, device_class, asked], [floor, device_class, asked]]
+
+  is_locked:
+    title: Is a lock locked
+    topic: locks
+    icon: mdi:lock-question
+    description: узнать, заперта ли дверь
+    optional: [[ли], [еще, сейчас]]
+    exclude: [запри, отопри, заблокируй, разблокируй]
+    names:
+      entity: {count: 1, domains: [lock, binary_sensor]}
+      area: {count: 1}
+    # A room with the device picks it out: the one of that name there.
+    combinations: [[entity, asked], [entity, area, asked]]
+    lists:
+      asked: {list: locked_unlocked}
+    # Said with the gender its name's first word has: "Входная дверь заперта".
+    response: >-
+      {%- set e = slots.entity[0] -%}
+      {%- if e.startswith('binary_sensor.') -%}
+      {%- set state = 'unlocked' if is_state(e, 'on') else ('locked' if is_state(e, 'off') else states(e)) -%}
+      {%- else -%}
+      {%- set state = states(e) -%}
+      {%- endif -%}
+      {%- set name = names.get(e, state_attr(e, 'friendly_name')) or e -%}
+      {%- set last = (name.split(' ')[0] | lower)[-1:] -%}
+      {%- set g = 'f' if last in ['а', 'я', 'ь'] else ('n' if last in ['о', 'е'] else ('p' if last in ['и', 'ы'] else 'm')) -%}
+      {%- set ending = {'m': '', 'f': 'а', 'n': 'о', 'p': 'ы'}[g] -%}
+      {%- set words = {'locked': 'заперт' ~ ending, 'unlocked': 'отперт' ~ ending, 'open': 'открыт' ~ ending,
+        'locking': 'запирается', 'unlocking': 'отпирается', 'jammed': 'заклинило',
+        'unavailable': 'недоступ' ~ ({'m': 'ен', 'f': 'на', 'n': 'но', 'p': 'ны'}[g])} -%}
+      {%- if state == 'jammed' -%}
+      {%- set said = name ~ ': замок заклинило.' -%}
+      {%- else -%}
+      {%- set said = name ~ ' ' ~ words.get(state, 'в неизвестном состоянии') ~ '.' -%}
+      {%- endif -%}
+      {%- if state in ['locked', 'unlocked'] -%}
+      {{ 'Да' if state == slots.asked else 'Нет' }}, {{ said }}
+      {%- else -%}
+      {{ said }}
+      {%- endif -%}
+    needs:
+      - Add names for the locks it may ask about (Names page). A binary sensor of
+        the lock class works too (on is unlocked); type its entity id there.
+
+  all_locked:
+    title: Is everything locked
+    topic: locks
+    icon: mdi:lock-alert
+    description: узнать, заперты ли все двери
+    require: [[все, все ли]]
+    optional: [[двери, замки]]
+    exclude: [запри, отопри, заблокируй, разблокируй]
+    lists:
+      asked: {list: locked_unlocked}
+    response: >-
+      {%- set ns = namespace(open=[], total=0) -%}
+      {%- for s in states.lock if s.entity_id in devices -%}
+      {%- set ns.total = ns.total + 1 -%}
+      {%- if s.state != 'locked' -%}
+      {%- set ns.open = ns.open + [names.get(s.entity_id, s.name)] -%}
+      {%- endif -%}
+      {%- endfor -%}
+      {%- for s in states.binary_sensor | selectattr('entity_id', 'in', devices) | selectattr('attributes.device_class', 'defined')
+        | selectattr('attributes.device_class', 'eq', 'lock') -%}
+      {%- set ns.total = ns.total + 1 -%}
+      {%- if s.state != 'off' -%}
+      {%- set ns.open = ns.open + [names.get(s.entity_id, s.name)] -%}
+      {%- endif -%}
+      {%- endfor -%}
+      {%- set count = ns.open | count -%}
+      {%- set asked = slots.asked or 'locked' -%}
+      {%- if ns.total == 0 -%}
+      Замков нет.
+      {%- elif count == 0 -%}
+      {{ 'Да' if asked == 'locked' else 'Нет' }}, всё заперто.
+      {%- else -%}
+      {{ 'Да' if asked == 'unlocked' else 'Нет' }}, не заперто: {{ (ns.open[:-1] | join(', ') ~ ' и ' ~ ns.open[-1]) if count > 1 else ns.open[0] }}.
+      {%- endif -%}

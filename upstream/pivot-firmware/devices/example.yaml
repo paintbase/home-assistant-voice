@@ -1,0 +1,58 @@
+# ============================================================
+# Pivot — per-device configuration
+# ============================================================
+#
+# This is the ONLY file you need per device. Fill in the
+# substitutions below, then click Install in ESPHome —
+# the full firmware is pulled from GitHub automatically.
+#
+# UPDATES: when a new Pivot firmware version is released,
+# just open the device in ESPHome and click Install. Done.
+# ============================================================
+
+substitutions:
+  # =======================================================================
+  # PIVOT DEVICE CONFIGURATION — fill in these values for each device
+  # =======================================================================
+
+  # ESPHome device name (slug, no spaces — use dashes not underscores)
+  device_name: home-assistant-voice-lounge
+
+  # Friendly name shown in HA and ESPHome
+  device_friendly_name: Lounge VPE
+
+  # Pivot device suffix — unique per device, no spaces or dashes
+  # Must match exactly what you enter in the Pivot integration
+  device_suffix: ha_voice_lounge
+
+  # WiFi credentials — add these lines to your ESPHome secrets.yaml:
+  #   wifi_ssid: "Your Network Name"
+  #   wifi_password: "Your Password"
+  wifi_ssid: !secret wifi_ssid
+  wifi_password: !secret wifi_password
+
+  # API encryption key — generate a unique one per device at:
+  # https://esphome.io/components/api.html#configuration-variables
+  # It also authenticates firmware updates: every Install is encrypted with
+  # it, and the device refuses anything else. Keep a copy — losing it means
+  # recovery requires a USB flash.
+  api_encryption_key: "generate-a-unique-key-here"
+
+  # LED orientation — set based on how your device is mounted:
+  #   '6'  flat on a surface, cable facing away (LEDs start at bottom)
+  #   '0'  upright on a stand, cable at the bottom (LEDs start at top)
+  led_offset: '6'
+
+  # =======================================================================
+
+packages:
+  pivot:
+    url: https://github.com/alistairmerritt/pivot-firmware
+    # `stable` is the latest release. It only moves when a new version is
+    # published, so Install never builds unreleased work. To stay on one
+    # version, use its tag instead, e.g. `ref: v0.0.34`.
+    ref: stable
+    file: home-assistant-voice.yaml
+    # Check for a new release on every Install. This never flashes anything
+    # by itself.
+    refresh: 0s

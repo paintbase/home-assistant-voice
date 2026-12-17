@@ -1,0 +1,116 @@
+# Compiles the FORK's own configs — the ones actually flashed to devices.
+# The upstream build.yml only builds the stock factory/8mb variants, so
+# without this job a change breaking va_client or the va-direct yamls
+# sails through CI green and is only discovered at flash time.
+name: Build va-direct
+
+on:
+  push:
+    branches: [dev, main]
+  pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: va-direct-${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+env:
+  # Single source for the pinned ESPHome version: the install step and the
+  # ESP-IDF cache key both read it, so a bump invalidates the toolchain cache.
+  ESPHOME_VERSION: "2026.11.3"
+  # Bound the compiler cache; one config's full build is ~2k objects.
+  CCACHE_MAXSIZE: 500M
+
+jobs:
+  host-tests:
+    name: 🧪 va_core host tests
+    runs-on: ubuntu-latest
+    steps:
+      - name: ⤵️ Check out configuration from GitHub
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803  # v6.1.0
+      - name: 🚀 Run host tests
+        run: ./tests/host/run.sh
+
+  compile:
+    name: 🔨 esphome compile ${{ matrix.file }}
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        file:
+          - home-assistant-voice.va-direct.yaml
+          - atom-echo-s3r.va-direct.yaml
+    steps:
+      - name: ⤵️ Check out configuration from GitHub
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803  # v6.1.0
+      - name: 🐍 Set up Python
+        id: python
+        uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1  # v6.3.0
+        with:
+          python-version: "3.15"
+          cache: pip
+          cache-dependency-path: .github/workflows/build-va-direct.yml
+      # ESPHome 2026.x builds natively with ESP-IDF (no PlatformIO): the
+      # framework, toolchains and its Python env live in ~/.cache/esphome/idf
+      # (~1 min to download + install). It depends only on the ESPHome
+      # version (and the Python its venv was built against), so one entry
+      # serves both matrix jobs.
+      - name: 📦 Cache ESP-IDF toolchain
+        uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830  # v4.3.0
+        with:
+          path: |
+            ~/.cache/esphome/idf
+            !~/.cache/esphome/idf/ccache
+          key: esp-idf-${{ runner.os }}-py${{ steps.python.outputs.python-version }}-esphome-${{ env.ESPHOME_VERSION }}
+      # Compiling ~1900 objects is most of the job (~4.5 min). ESPHome wraps
+      # the compiler in ccache automatically when it's on PATH and keeps the
+      # cache under ~/.cache/esphome/idf/ccache. Restore the newest entry for
+      # this config; save a fresh one only from dev/main pushes (and manual
+      # runs) so PRs reuse dev's cache without each PR run piling up
+      # entries against the repo's 10 GB cache quota.
+      - name: 🧰 Install ccache
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq --no-install-recommends ccache
+      # Same cache entry also carries the compile-time downloads ESPHome
+      # keeps under .esphome/ (wake word models, the XMOS firmware, the
+      # upstream external_components clone). When a fetch fails, ESPHome
+      # falls back to the cached copy ("using cached file") instead of
+      # failing the build, so a GitHub raw/release 5xx no longer breaks CI.
+      - name: 📦 Restore build cache
+        uses: actions/cache/restore@0057852bfaa89a56745cba8c7296529d2fc39830  # v4.3.0
+        with:
+          path: &build-cache-paths |
+            ~/.cache/esphome/idf/ccache
+            .esphome/micro_wake_word
+            .esphome/voice_kit
+            .esphome/external_components
+          key: build-${{ runner.os }}-${{ matrix.file }}-${{ github.run_id }}
+          restore-keys: |
+            build-${{ runner.os }}-${{ matrix.file }}-
+      - name: 🔧 Install esphome
+        run: pip install esphome==${{ env.ESPHOME_VERSION }}
+      - name: 🔑 Stub secrets
+        # va_device_token (Voice PE), va_device_token_atom (Atom Echo) and
+        # ap_password (both configs' fallback AP) are the !secrets the
+        # va-direct configs reference; any value compiles — real
+        # tokens/passwords never enter CI.
+        run: |
+          echo 'va_device_token: "ci-build-stub"' > secrets.yaml
+          echo 'va_device_token_atom: "ci-build-stub"' >> secrets.yaml
+          echo 'ap_password: "ci-build-stub"' >> secrets.yaml
+      - name: 🔨 Compile
+        run: |
+          # Stats are restored with the cache; zero them so the next step
+          # reports this run's hit rate, not a running total.
+          ccache --dir ~/.cache/esphome/idf/ccache --zero-stats > /dev/null
+          esphome compile ${{ matrix.file }}
+      - name: 📊 ccache stats
+        if: always()
+        run: ccache --dir ~/.cache/esphome/idf/ccache --show-stats || true
+      - name: 💾 Save build cache
+        if: success() && github.event_name != 'pull_request'
+        uses: actions/cache/save@0057852bfaa89a56745cba8c7296529d2fc39830  # v4.3.0
+        with:
+          path: *build-cache-paths
+          key: build-${{ runner.os }}-${{ matrix.file }}-${{ github.run_id }}

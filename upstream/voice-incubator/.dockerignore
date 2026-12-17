@@ -1,0 +1,35 @@
+.venv
+wake-trainer
+.claude
+build
+calls
+corpus
+models
+var
+_save_dir
+save_dir
+vpe_close
+vpe_far
+false negatives
+false positives
+tests
+scripts
+**/__pycache__
+adapt_ctc/*.so
+custom_components
+hass_tests
+hacs.json
+.venv-3.14
+.pytest_cache
+.ruff_cache
+local
+wake_words
+firmware
+sound-candidates
+thinking-candidates
+*.png
+*.docx
+*.pdf
+How voice works*
+Voice Incubator at home*
+images

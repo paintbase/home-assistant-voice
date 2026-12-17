@@ -1,0 +1,40 @@
+name: Move stable
+
+# devices/example.yaml builds from the `stable` branch, not `main`, so
+# Install in ESPHome only ever builds released firmware, and the next Install
+# after a release picks it up. Firmware versions are released as tags, so
+# this moves `stable` to each version tag as it is pushed.
+#
+# A tag push runs the workflow from the tagged commit, so a tag only moves
+# `stable` if its commit contains this file.
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: write
+
+jobs:
+  stable:
+    name: Move stable to the release
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262  # v4
+        with:
+          fetch-depth: 0
+      # The version Home Assistant shows for the device comes from
+      # `esphome: project: version`, so a tag that does not match it would
+      # ship firmware reporting the wrong version.
+      - name: Check the tag matches the firmware version
+        run: |
+          version=$(awk '/^  project:/ {p = 1; next}
+                         p && /^    version:/ {gsub(/"/, "", $2); print $2; exit}
+                         p && /^  [^ ]/ {exit}' home-assistant-voice.yaml)
+          if [ "v$version" != "$GITHUB_REF_NAME" ]; then
+            echo "::error::Tag $GITHUB_REF_NAME does not match esphome: project: version \"$version\" in home-assistant-voice.yaml"
+            exit 1
+          fi
+      # A plain push, not a force push: git refuses one that would move
+      # `stable` backwards or onto another line of history, and the failed
+      # run says so.
+      - run: git push origin "HEAD:refs/heads/stable"

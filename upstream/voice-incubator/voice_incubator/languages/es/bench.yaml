@@ -1,0 +1,184 @@
+# Spanish sentences and what each must become with the Spanish library, for
+# scripts/bench_language.py (spoken) and tests/test_languages.py (typed). The
+# home: these names, the devices in these rooms, a satellite in the despacho.
+# Numbers are written as said, for text-to-speech.
+names:
+  areas:
+    cocina: Cocina
+    salon: Salón
+    dormitorio: Dormitorio
+    bano: Baño
+    despacho: Despacho
+  floors:
+    planta_baja: Planta baja
+    primera_planta: Primera planta
+  entities:
+    light.lampara_de_pie: Lámpara de pie
+    light.lampara_pequena: Lámpara pequeña
+    fan.ventilador_de_techo: Ventilador de techo
+    media_player.cocina: Altavoz de la cocina
+    climate.termostato: Termostato
+    cover.claraboya: Claraboya
+    lock.puerta_principal: Puerta principal
+    sensor.temperatura_exterior: Temperatura exterior
+    binary_sensor.buzon: Buzón
+rooms:
+  fan.ventilador_de_techo: dormitorio
+  media_player.cocina: cocina
+satellite: despacho
+
+# [text, command, slots, what it shows]
+sentences:
+  - ["Enciende la luz del salón.", turn_on_place, {area: [salon]}, "del + area"]
+  - ["Apaga la luz de la cocina.", turn_off_place, {area: [cocina]}, "de la + area"]
+  - ["Apaga las luces del dormitorio.", turn_off_place, {area: [dormitorio]}, "plural keyword"]
+  - ["Enciende la luz en el baño.", turn_on_place, {area: [bano]}, "en el + area"]
+  - ["Prende las luces de la cocina.", turn_on_place, {area: [cocina]}, "prende, as Latin America says it"]
+  - ["Enciende la lámpara de pie.", turn_on_device, {entity: [light.lampara_de_pie]}, "a device's name with de"]
+  - ["Apaga la lámpara pequeña.", turn_off_device, {entity: [light.lampara_pequena]}, "adjective after its noun"]
+  - ["Enciende el ventilador de techo del dormitorio.", turn_on_device, {entity: [fan.ventilador_de_techo], area: [dormitorio]}, "device + area"]
+  - ["Apaga todas las luces de la planta baja.", turn_off_place, {floor: [planta_baja]}, "floor"]
+  - ["Enciende la luz de la primera planta.", turn_on_place, {floor: [primera_planta]}, "floor"]
+  - ["¿Qué hora es?", what_time, {}, "a question"]
+  - ["¿Está encendida la lámpara de pie?", any_lights_on_device, {entity: [light.lampara_de_pie], asked: "on"}, "asking a device"]
+  - ["Pon la lámpara de pie en azul.", light_color_device, {entity: [light.lampara_de_pie], color: blue}, "a value"]
+  - ["Pon el brillo del salón al cincuenta por ciento.", set_brightness_place, {area: [salon], percentage: 50}, "a number"]
+  - ["Pon el termostato a veintidós grados.", set_temperature_device, {entity: [climate.termostato], temperature: 22}, "a device and a number"]
+  - ["Abre las persianas.", open_covers_here, {device_class: shutter}, "open"]
+  - ["Cierra las cortinas de la primera planta.", close_covers_place, {floor: [primera_planta], device_class: curtain}, "close, a floor"]
+  - ["¿Está abierta la claraboya?", are_covers_open_device, {entity: [cover.claraboya], asked: open}, "asking a cover"]
+  - ["Bloquea la puerta principal.", lock, {entity: [lock.puerta_principal]}, "bloquea"]
+  - ["Desbloquea la puerta principal.", unlock, {entity: [lock.puerta_principal]}, "desbloquea"]
+  - ["¿Está cerrada con llave la puerta principal?", is_locked, {entity: [lock.puerta_principal], asked: locked}, "asking a lock"]
+  - ["¿Qué día es hoy?", what_date, {}, "a question"]
+  - ["Pon jazz.", play_music_here, {query: jazz}, "free text"]
+  - ["Pon jazz en la cocina.", play_music_place, {area: [cocina], query: jazz}, "free text, then a place"]
+  - ["Pausa la música.", pause_music_here, {}, "music"]
+  - ["Pon el volumen al treinta por ciento.", set_volume_here, {percentage: 30}, "music, a number"]
+  - ["¿Qué suena en la cocina?", whats_playing_place, {area: [cocina]}, "music, a place"]
+  - ["Pasa la música al altavoz de la cocina.", move_music_device, {entity: [media_player.cocina]}, "music, a device"]
+  - ["Más alto.", volume_up_here, {}, "two words"]
+  - ["Siguiente canción.", next_track_here, {}, "music"]
+  - ["Añade leche a la lista de la compra.", shopping_list_add, {item: leche}, "free text between keywords"]
+  - ["Pon un temporizador de cinco minutos.", start_timer, {duration: 300}, "a duration"]
+  - ["Temporizador de media hora.", start_timer, {duration: 1800}, "a duration said with its unit"]
+  - ["Pon un temporizador llamado pizza de diez minutos.", start_timer, {duration: 600, timer: pizza}, "a named timer"]
+  - ["Pon un temporizador de diez minutos para la pizza.", start_timer, {duration: 600, timer: pizza}, "a timer for something"]
+  - ["Despiértame a las siete y media.", set_alarm, {time: siete y media}, "a clock time"]
+  - ["Cancela el temporizador.", cancel_timer, {}, "a timer"]
+  - ["¿Cuánto tiempo le queda al temporizador?", timer_status, {}, "a timer question"]
+  - ["Olvídalo.", never_mind, {}, "an example sentence"]
+  - ["Repite eso.", repeat, {}, "what was said last, again"]
+  # Lights: brighter, dimmer, the white, a brightness by turning down.
+  - ["Sube la luz.", brighter_here, {}, "brighter, here"]
+  - ["Sube un poco la luz del salón.", brighter_place, {area: [salon]}, "brighter, an area"]
+  - ["Sube la lámpara de pie.", brighter_device, {entity: [light.lampara_de_pie]}, "brighter, a device"]
+  - ["Más luz.", brighter_here, {}, "más luz"]
+  - ["Baja la luz.", dimmer_here, {}, "dimmer, here"]
+  - ["Atenúa la lámpara pequeña.", dimmer_device, {entity: [light.lampara_pequena]}, "dimmer, a device"]
+  - ["Menos luz en el dormitorio.", dimmer_place, {area: [dormitorio]}, "menos luz, an area"]
+  - ["Pon la luz en blanco cálido.", light_temperature_here, {color_temperature: "2700"}, "the white, not the color"]
+  - ["Pon las luces del salón en luz de día.", light_temperature_place, {area: [salon], color_temperature: "6500"}, "the white, an area"]
+  - ["Pon la lámpara de pie en blanco frío.", light_temperature_device, {entity: [light.lampara_de_pie], color_temperature: "5000"}, "the white, a device"]
+  - ["Pon la luz en blanco.", light_color_here, {color: white}, "white is a color"]
+  - ["Baja la luz al veinte por ciento.", set_brightness_here, {percentage: 20}, "a brightness, turned down"]
+  - ["Enciende la luz de la cocina al cincuenta por ciento.", set_brightness_place, {area: [cocina], percentage: 50}, "a brightness, turned on"]
+  # Covers: a position.
+  - ["Pon las persianas al cincuenta por ciento.", cover_position_here, {device_class: shutter, percentage: 50}, "a position, here"]
+  - ["Sube la persiana del dormitorio al setenta por ciento.", cover_position_place, {area: [dormitorio], device_class: shutter, percentage: 70}, "a position, an area"]
+  - ["Pon la claraboya al treinta por ciento.", cover_position_device, {entity: [cover.claraboya], percentage: 30}, "a position, a device"]
+  # Climate: the home's thermostat.
+  - ["Pon la calefacción a veinte grados.", set_temperature_here, {temperature: 20}, "the thermostat, a number"]
+  - ["Sube la calefacción a veintidós grados.", set_temperature_here, {temperature: 22}, "turned up to a number"]
+  - ["¿A qué temperatura está el termostato?", thermostat, {}, "asking the thermostat"]
+  - ["¿Qué temperatura hace dentro?", thermostat, {}, "how warm inside"]
+  - ["Sube la calefacción.", heat_up, {}, "warmer"]
+  - ["Baja un poco la temperatura.", heat_down, {}, "cooler"]
+  - ["¿En qué modo está el termostato?", thermostat_mode, {}, "asking the mode"]
+  - ["Pon el termostato en calefacción.", set_thermostat_mode, {mode: heat}, "a mode"]
+  - ["Pon el termostato en aire acondicionado.", set_thermostat_mode, {mode: cool}, "a mode in more words"]
+  - ["¿Cómo está el ventilador del termostato?", thermostat_fan, {}, "asking the fan"]
+  - ["Pon el ventilador del termostato en automático.", set_thermostat_fan, {mode: auto}, "a fan mode"]
+  - ["Enciende el ventilador del termostato.", set_thermostat_fan, {mode: "on"}, "the fan on"]
+  # Music: the TV or the music, my playlist.
+  - ["Pausa la tele.", pause_music_here, {kind: tv}, "the TV"]
+  - ["Pausa la música en la cocina.", pause_music_place, {area: [cocina], kind: music}, "the music, an area"]
+  - ["Sube la música.", volume_up_here, {kind: music}, "sube, the music"]
+  - ["Baja el volumen de la tele.", volume_down_here, {kind: tv}, "the TV's volume"]
+  - ["Pon el volumen de la tele al treinta por ciento.", set_volume_here, {kind: tv, percentage: 30}, "the TV, a number"]
+  - ["Silencia la tele.", mute_music_here, {kind: tv}, "mute the TV"]
+  - ["Siguiente canción en la tele.", next_track_here, {kind: tv}, "skip on the TV"]
+  - ["Pon mi lista de reproducción.", play_my_playlist, {}, "my playlist"]
+  - ["Pon la lista de reproducción de jazz.", play_music_here, {query: lista de reproducción de jazz}, "a playlist by name"]
+  # People, satellites and sensors.
+  - ["¿Quién soy?", who_am_i, {}, "who is speaking"]
+  - ["Anuncia en toda la casa que la cena está lista.", announce, {everywhere: everywhere, message: la cena está lista}, "an announcement everywhere"]
+  - ["Anuncia que la cena está lista en la cocina.", announce, {area: [cocina], message: la cena está lista}, "an announcement, an area last"]
+  - ["Anuncia en la cocina que la cena está lista.", announce, {area: [cocina], message: la cena está lista}, "an announcement, an area"]
+  - ["Conecta con la cocina.", intercom, {area: [cocina]}, "the intercom"]
+  - ["Habla más alto.", own_volume_up, {}, "its own volume"]
+  - ["Baja tu volumen.", own_volume_down, {}, "its own volume"]
+  - ["Pon tu volumen al cincuenta por ciento.", own_volume_set, {percentage: 50}, "its own volume, a number"]
+  - ["¿Cuál es la temperatura exterior?", sensor_value, {entity: [sensor.temperatura_exterior]}, "a sensor"]
+  - ["¿Está abierto el buzón?", binary_sensor_state, {entity: [binary_sensor.buzon], asked: open}, "a binary sensor"]
+  # Lists.
+  - ["Quita la leche de la lista de la compra.", shopping_list_remove, {item: leche}, "an item on the list"]
+  - ["Tacha los huevos de la lista de la compra.", shopping_list_check, {item: huevos}, "checked off"]
+  - ["Marca el pan como comprado en la lista.", shopping_list_check, {item: pan}, "checked off, as bought"]
+  - ["¿Qué hay en la lista de la compra?", shopping_list_items, {}, "what's on it"]
+  - ["Añade llamar al fontanero a la lista de tareas.", todo_add, {item: llamar al fontanero}, "the to-do list"]
+  - ["Quita la colada de la lista de tareas.", todo_remove, {item: colada}, "off the to-do list"]
+  - ["Tacha la colada de la lista de tareas.", todo_check, {item: colada}, "checked off the to-do list"]
+  - ["¿Qué hay en la lista de tareas?", todo_items, {}, "what's on the to-do list"]
+  - ["Añade hacer la declaración a mi lista de tareas.", todo_add_mine, {item: hacer la declaración}, "my to-do list"]
+  - ["Quita la colada de mi lista de tareas.", todo_remove_mine, {item: colada}, "off my to-do list"]
+  - ["Tacha la colada de mis tareas.", todo_check_mine, {item: colada}, "checked off my to-do list"]
+  - ["Léeme mi lista de tareas.", todo_items_mine, {}, "what's on my to-do list"]
+  # Weather.
+  - ["¿Qué tiempo hace?", weather, {}, "now"]
+  - ["¿Qué tiempo hará mañana?", weather_day, {day: tomorrow}, "a day"]
+  - ["¿Cuál es la previsión para el fin de semana?", weather_day, {day: weekend}, "the weekend"]
+  - ["¿Qué tiempo va a hacer?", weather_day, {}, "today's forecast"]
+  - ["¿Qué tiempo hará esta semana?", weather_week, {}, "the week"]
+  - ["¿Va a llover mañana?", will_it_rain, {what: rain, day: tomorrow}, "rain on a day"]
+  - ["¿Va a nevar el sábado?", will_it_rain, {what: snow, day: saturday}, "snow on a weekday"]
+  - ["¿Necesito paraguas?", will_it_rain, {}, "an example sentence"]
+  # Alarms and reminders, on the calendar: each time is compared by when the
+  # calendar reads it, on a Wednesday afternoon.
+  - ["Pon una alarma para mañana a las siete de la tarde.", set_alarm, {time: mañana a las siete de la tarde}, "the day, then the time"]
+  - ["Pon una alarma a las siete y media.", set_alarm, {time: a las siete y media}, "next 7:30 to come"]
+  - ["Despiértame a las seis y cuarto mañana por la mañana.", set_alarm, {time: a las seis y cuarto mañana por la mañana}, "mañana twice"]
+  - ["Pon una alarma para mañana a las siete menos cuarto.", set_alarm, {time: mañana a las siete menos cuarto}, "menos cuarto"]
+  - ["Pon una alarma todos los días laborables a las siete menos cuarto.", set_alarm, {time: todos los días laborables a las siete menos cuarto}, "repeating"]
+  - ["Pon una alarma los sábados a las nueve.", set_alarm, {time: los sábados a las nueve}, "repeating on a day"]
+  - ["Despiértame el sábado a las siete.", set_alarm, {time: el sábado a las siete}, "a weekday, the morning"]
+  - ["Pon una alarma a mediodía.", set_alarm, {time: mediodía}, "noon"]
+  - ["Pon una alarma esta noche a las diez.", set_alarm, {time: esta noche a las diez}, "tonight"]
+  - ["Pon una alarma a las diecinueve treinta.", set_alarm, {time: "19:30"}, "a 24-hour clock"]
+  - ["Pon una alarma dentro de veinte minutos.", set_alarm, {time: dentro de veinte minutos}, "from now"]
+  - ["Despiértame en ocho horas.", set_alarm, {time: en ocho horas}, "from now, en"]
+  - ["Cancela mi alarma de mañana.", cancel_alarm, {time: mañana}, "a day alone"]
+  - ["Cancela la alarma de las siete.", cancel_alarm, {time: las siete}, "a time"]
+  - ["Apaga la alarma.", cancel_alarm, {}, "the only one, or the ringing one"]
+  - ["¿Qué alarmas tengo?", alarm_status, {}, "an example sentence"]
+  - ["¿A qué hora suena mi alarma?", alarm_status, {}, "not the time now"]
+  - ["¿Cuáles son mis recordatorios?", reminder_status, {}, "an example sentence"]
+  - ["Recuérdame a las cinco de la tarde llamar a mamá.", remind_me, {entity: [todo.reminders], reminder: a las cinco de la tarde llamar a mamá}, "time first"]
+  - ["Recuérdame sacar la basura todos los martes a las siete de la tarde.", remind_me, {entity: [todo.reminders], reminder: sacar la basura todos los martes a las siete de la tarde}, "repeating, time last"]
+  - ["Recuérdame dentro de diez minutos que mire el horno.", remind_me, {entity: [todo.reminders], reminder: dentro de diez minutos que mire el horno}, "from now, que"]
+  - ["Recuérdame mañana a las nueve llamar al dentista.", remind_me, {entity: [todo.reminders], reminder: mañana a las nueve llamar al dentista}, "a day and a time first"]
+  - ["Recuérdame descansar diez minutos a las cinco de la tarde.", remind_me, {entity: [todo.reminders], reminder: descansar diez minutos a las cinco de la tarde}, "a length that is the reminder's"]
+  - ["Recuérdame que viene el fontanero el viernes a las tres.", remind_me, {entity: [todo.reminders], reminder: que viene el fontanero el viernes a las tres}, "a weekday, the afternoon"]
+  - ["Recuérdame comprar pan.", remind_me, {entity: [todo.reminders], reminder: comprar pan}, "no time: the to-do list"]
+  - ["Cancela mi recordatorio de llamar a mamá.", cancel_reminder, {reminder: llamar a mamá}, "what it is about"]
+  - ["Borra el recordatorio del dentista.", cancel_reminder, {reminder: dentista}, "del"]
+  - ["Borra el recordatorio de mañana.", cancel_reminder, {reminder: mañana}, "its day"]
+  - ["Cancela el recordatorio de las cinco.", cancel_reminder, {reminder: las cinco}, "its time"]
+  - ["Cancela mi recordatorio.", cancel_reminder, {}, "the only one, or which"]
+  - ["¿Qué tengo hoy en mi calendario?", my_calendar, {entity: [calendar.family]}, "my calendar"]
+  # Decir to vos (Río de la Plata, much of Central America): "decime", not "dime".
+  - ["Decime la temperatura exterior.", sensor_value, {entity: [sensor.temperatura_exterior]}, "decime, a sensor"]
+  - ["Decime la lista de la compra.", shopping_list_items, {}, "decime, a list"]
+  - ["Decile a la cocina que la cena está lista.", announce, {area: [cocina], message: la cena está lista}, "decile, an announcement"]
+  - ["Decime qué hora es.", what_time, {}, "decime, optional"]
+  - ["Decilo otra vez.", repeat, {}, "decilo, an example sentence"]

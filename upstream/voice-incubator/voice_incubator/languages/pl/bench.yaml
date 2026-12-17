@@ -1,0 +1,161 @@
+# Polish sentences and what each must become with the Polish library, for
+# scripts/bench_language.py (spoken) and tests/test_languages.py (typed). The
+# home: these names, the devices in these rooms, a satellite in the gabinet.
+# Numbers are written as said, for text-to-speech; names are said in the case
+# their sentence takes ("w łazience", "lampę stojącą").
+names:
+  areas:
+    kuchnia: Kuchnia
+    salon: Salon
+    sypialnia: Sypialnia
+    lazienka: Łazienka
+    gabinet: Gabinet
+    pokoj_dzienny: Pokój dzienny
+  floors:
+    parter: Parter
+    pierwsze_pietro: Pierwsze piętro
+  entities:
+    light.lampa_stojaca: Lampa stojąca
+    light.lampka_nocna: Lampka nocna
+    fan.wentylator_sufitowy: Wentylator sufitowy
+    media_player.kuchnia: Głośnik kuchenny
+    climate.termostat: Termostat
+    cover.okno_dachowe: Okno dachowe
+    lock.drzwi_wejsciowe: Drzwi wejściowe
+    sensor.temperatura_zewnetrzna: Temperatura zewnętrzna
+    binary_sensor.drzwi_tarasowe: Drzwi tarasowe
+rooms:
+  fan.wentylator_sufitowy: sypialnia
+  media_player.kuchnia: kuchnia
+satellite: gabinet
+
+# [text, command, slots, what it shows]
+sentences:
+  - ["Włącz światło w salonie.", turn_on_place, {area: [salon]}, "w + locative"]
+  - ["Wyłącz światło w kuchni.", turn_off_place, {area: [kuchnia]}, "kuchnia, w kuchni"]
+  - ["Zgaś światła w sypialni.", turn_off_place, {area: [sypialnia]}, "zgaś, plural keyword"]
+  - ["Zapal światło w łazience.", turn_on_place, {area: [lazienka]}, "łazienka, w łazience: an alternation"]
+  - ["Włącz światło w pokoju dziennym.", turn_on_place, {area: [pokoj_dzienny]}, "a noun and its adjective declined"]
+  - ["Włącz lampę stojącą.", turn_on_device, {entity: [light.lampa_stojaca]}, "a device's name in the accusative"]
+  - ["Wyłącz lampkę nocną.", turn_off_device, {entity: [light.lampka_nocna]}, "adjective agreeing"]
+  - ["Włącz wentylator sufitowy w sypialni.", turn_on_device, {entity: [fan.wentylator_sufitowy], area: [sypialnia]}, "device + area"]
+  - ["Wyłącz wszystkie światła na parterze.", turn_off_place, {floor: [parter]}, "floor, na parterze"]
+  - ["Włącz światło na pierwszym piętrze.", turn_on_place, {floor: [pierwsze_pietro]}, "floor, na pierwszym piętrze"]
+  - ["Która godzina?", what_time, {}, "a question"]
+  - ["Czy lampa stojąca jest włączona?", any_lights_on_device, {entity: [light.lampa_stojaca], asked: "on"}, "asking a device"]
+  - ["Ustaw lampę stojącą na niebiesko.", light_color_device, {entity: [light.lampa_stojaca], color: blue}, "a value"]
+  - ["Ustaw jasność w salonie na pięćdziesiąt procent.", set_brightness_place, {area: [salon], percentage: 50}, "a number"]
+  - ["Ustaw termostat na dwadzieścia dwa stopnie.", set_temperature_device, {entity: [climate.termostat], temperature: 22}, "a device and a number"]
+  - ["Otwórz rolety.", open_covers_here, {device_class: shutter}, "open"]
+  - ["Zamknij zasłony na pierwszym piętrze.", close_covers_place, {floor: [pierwsze_pietro], device_class: curtain}, "close, a floor"]
+  - ["Czy okno dachowe jest otwarte?", are_covers_open_device, {entity: [cover.okno_dachowe], asked: open}, "asking a cover"]
+  - ["Zablokuj drzwi wejściowe.", lock, {entity: [lock.drzwi_wejsciowe]}, "zablokuj"]
+  - ["Odblokuj drzwi wejściowe.", unlock, {entity: [lock.drzwi_wejsciowe]}, "odblokuj"]
+  - ["Czy drzwi wejściowe są zamknięte na klucz?", is_locked, {entity: [lock.drzwi_wejsciowe], asked: locked}, "asking a lock"]
+  - ["Jaki jest dzisiaj dzień?", what_date, {}, "a question"]
+  - ["Puść muzykę klasyczną.", play_music_here, {query: muzykę klasyczną}, "free text"]
+  - ["W salonie włącz muzykę relaksacyjną.", play_music_place, {area: [salon], query: muzykę relaksacyjną}, "włącz plays music; a place, then free text"]
+  - ["Wstrzymaj muzykę.", pause_music_here, {kind: music}, "music: a kind of player"]
+  - ["Ustaw głośność na trzydzieści procent.", set_volume_here, {percentage: 30}, "music, a number"]
+  - ["Co teraz leci w kuchni?", whats_playing_place, {area: [kuchnia]}, "music, a place"]
+  - ["Przenieś muzykę na głośnik kuchenny.", move_music_device, {entity: [media_player.kuchnia]}, "music, a device"]
+  - ["Głośniej.", volume_up_here, {}, "one word"]
+  - ["Następna piosenka.", next_track_here, {}, "music"]
+  - ["Dodaj mleko do listy zakupów.", shopping_list_add, {item: mleko}, "free text between keywords"]
+  - ["Ustaw minutnik na pięć minut.", start_timer, {duration: 300}, "a duration"]
+  - ["Nastaw minutnik na dwie minuty.", start_timer, {duration: 120}, "dwie: feminine"]
+  - ["Minutnik na pół godziny.", start_timer, {duration: 1800}, "a duration said with its unit"]
+  - ["Nastaw minutnik pizza na dziesięć minut.", start_timer, {duration: 600, timer: pizza}, "a named timer"]
+  - ["Obudź mnie o siódmej trzydzieści.", set_alarm, {time: siódmej trzydzieści}, "a clock time"]
+  - ["Anuluj minutnik.", cancel_timer, {}, "a timer"]
+  - ["Ile czasu zostało na minutniku?", timer_status, {}, "a timer question"]
+  - ["Nieważne.", never_mind, {}, "an example sentence"]
+  - ["Powtórz to.", repeat, {}, "what was said last, again"]
+  # The thermostat (the home's: its implied target), covers by position,
+  # brightness by a step, the white's color.
+  - ["Ustaw temperaturę na dwadzieścia jeden stopni.", set_temperature_here, {temperature: 21}, "the home's thermostat"]
+  - ["Na ile jest ustawiony termostat?", thermostat, {}, "an example sentence"]
+  - ["Jaka jest temperatura w domu?", thermostat, {}, "inside"]
+  - ["Podkręć ogrzewanie.", heat_up, {}, "warmer by a step"]
+  - ["Zrób cieplej.", heat_up, {}, "an example sentence"]
+  - ["Przykręć ogrzewanie.", heat_down, {}, "cooler by a step"]
+  - ["W jakim trybie jest termostat?", thermostat_mode, {}, "its mode"]
+  - ["Ustaw termostat na chłodzenie.", set_thermostat_mode, {mode: cool}, "a mode"]
+  - ["Przełącz termostat na tryb automatyczny.", set_thermostat_mode, {mode: auto}, "a mode of two words"]
+  - ["Jak jest ustawiony wentylator termostatu?", thermostat_fan, {}, "its fan"]
+  - ["Ustaw wentylator termostatu na automatyczny.", set_thermostat_fan, {mode: auto}, "a fan mode, not the thermostat's"]
+  - ["Włącz wentylator termostatu.", set_thermostat_fan, {mode: "on"}, "włącz: a fan mode"]
+  - ["Ustaw rolety na pięćdziesiąt procent.", cover_position_here, {device_class: shutter, percentage: 50}, "a position, not the brightness"]
+  - ["Ustaw żaluzje w salonie na trzydzieści procent.", cover_position_place, {area: [salon], device_class: blind, percentage: 30}, "a position in an area"]
+  - ["Ustaw okno dachowe na dwadzieścia procent.", cover_position_device, {entity: [cover.okno_dachowe], percentage: 20}, "a cover by name"]
+  - ["Zrób jaśniej.", brighter_here, {}, "an example sentence"]
+  - ["Rozjaśnij światło w kuchni.", brighter_place, {area: [kuchnia]}, "brighter in an area"]
+  - ["Ściemnij lampkę nocną.", dimmer_device, {entity: [light.lampka_nocna]}, "dimmer, a light by name"]
+  - ["Przyciemnij światło w salonie.", dimmer_place, {area: [salon]}, "dimmer in an area"]
+  - ["Ustaw ciepłe światło.", light_temperature_here, {color_temperature: "2700"}, "the white's name"]
+  - ["Ustaw światło w kuchni na chłodną biel.", light_temperature_place, {area: [kuchnia], color_temperature: "5000"}, "the white in an area"]
+  - ["Ustaw lampę stojącą na ciepłą biel.", light_temperature_device, {entity: [light.lampa_stojaca], color_temperature: "2700"}, "a light's white"]
+  # Music: which kind plays (media_kinds), the speaker's playlist, a number.
+  - ["Puść moją playlistę.", play_my_playlist, {}, "the speaker's own"]
+  - ["Wstrzymaj telewizor.", pause_music_here, {kind: tv}, "the TV, not the music"]
+  - ["Ścisz telewizor w salonie.", volume_down_place, {area: [salon], kind: tv}, "a kind in an area"]
+  - ["Ścisz telewizor na dwadzieścia procent.", set_volume_here, {kind: tv, percentage: 20}, "turned down to a number"]
+  - ["Wycisz telewizor.", mute_music_here, {kind: tv}, "mute a kind"]
+  # The satellites.
+  - ["Ogłoś wszędzie, że obiad jest gotowy.", announce, {everywhere: everywhere, message: obiad jest gotowy}, "free text after że"]
+  - ["Ogłoś, że obiad jest gotowy, w kuchni.", announce, {area: [kuchnia], message: obiad jest gotowy}, "an area last"]
+  - ["Ogłoś w kuchni, że obiad jest gotowy.", announce, {area: [kuchnia], message: obiad jest gotowy}, "an area, then the message"]
+  - ["Połącz z kuchnią.", intercom, {area: [kuchnia]}, "an area in the instrumental"]
+  - ["Mów głośniej.", own_volume_up, {}, "the satellite's own, not the music"]
+  - ["Mów ciszej.", own_volume_down, {}, "the satellite's own"]
+  - ["Ustaw swoją głośność na pięćdziesiąt procent.", own_volume_set, {percentage: 50}, "its own, to a number"]
+  # People and sensors.
+  - ["Kim jestem?", who_am_i, {}, "an example sentence"]
+  - ["Jaka jest temperatura zewnętrzna?", sensor_value, {entity: [sensor.temperatura_zewnetrzna]}, "a sensor by name"]
+  - ["Czy drzwi tarasowe są otwarte?", binary_sensor_state, {entity: [binary_sensor.drzwi_tarasowe], asked: open}, "a binary sensor"]
+  # Lists.
+  - ["Usuń mleko z listy zakupów.", shopping_list_remove, {item: mleko}, "taken off"]
+  - ["Skreśl mleko z listy zakupów.", shopping_list_check, {item: mleko}, "checked off, kept"]
+  - ["Co jest na liście zakupów?", shopping_list_items, {}, "what's on it"]
+  - ["Dodaj pranie do listy zadań.", todo_add, {item: pranie}, "the home's to-do list"]
+  - ["Odhacz pranie na liście zadań.", todo_check, {item: pranie}, "checked off the to-do list"]
+  - ["Co mamy do zrobienia?", todo_items, {}, "an example sentence"]
+  - ["Dodaj pranie do mojej listy zadań.", todo_add_mine, {item: pranie}, "the speaker's own"]
+  - ["Usuń pranie z mojej listy zadań.", todo_remove_mine, {item: pranie}, "taken off the speaker's own"]
+  - ["Co jest na mojej liście zadań?", todo_items_mine, {}, "the speaker's own, read"]
+  # The weather.
+  - ["Jaka jest dzisiaj pogoda?", weather, {}, "now"]
+  - ["Jaka będzie pogoda jutro?", weather_day, {day: tomorrow}, "a day"]
+  - ["Jaka będzie pogoda w weekend?", weather_day, {day: weekend}, "the weekend"]
+  - ["Jaka będzie pogoda w tym tygodniu?", weather_week, {}, "the week"]
+  - ["Czy jutro będzie padać?", will_it_rain, {day: tomorrow, what: rain}, "rain, a day"]
+  - ["Czy w sobotę spadnie śnieg?", will_it_rain, {day: saturday, what: snow}, "snow"]
+  # Alarms and reminders on the calendar (an alarm's or reminder's time is
+  # compared by when the calendar reads it, on a Wednesday afternoon).
+  - ["Ustaw budzik na jutro na siódmą trzydzieści.", set_alarm, {time: jutro na siódmą trzydzieści}, "the day, then the time"]
+  - ["Ustaw budzik na siódmą trzydzieści.", set_alarm, {time: "19:30"}, "the next 7:30 to come"]
+  - ["Obudź mnie jutro o szóstej piętnaście.", set_alarm, {time: jutro o 6:15}, "obudź mnie, o + locative"]
+  - ["Ustaw budzik na wpół do siódmej jutro.", set_alarm, {time: jutro 6:30}, "wpół do: half before"]
+  - ["Ustaw budzik na za kwadrans siódma jutro.", set_alarm, {time: jutro 6:45}, "za kwadrans: a quarter before"]
+  - ["Ustaw budzik w dni robocze na szóstą czterdzieści pięć.", set_alarm, {time: w dni robocze o 6:45}, "repeating"]
+  - ["Obudź mnie w sobotę o siódmej.", set_alarm, {time: w sobotę o 7}, "a weekday, the morning"]
+  - ["Ustaw budzik na dziesiątą wieczorem.", set_alarm, {time: "22:00"}, "wieczorem"]
+  - ["Ustaw budzik za dwadzieścia minut.", set_alarm, {time: za 20 minut}, "from now"]
+  - ["Obudź mnie za osiem godzin.", set_alarm, {time: za 8 godzin}, "from now, hours"]
+  - ["Anuluj budzik na jutro.", cancel_alarm, {time: jutro}, "a day alone"]
+  - ["Anuluj budzik na siódmą.", cancel_alarm, {time: siódmą}, "a time after budzik"]
+  - ["Jakie mam budziki?", alarm_status, {}, "an example sentence"]
+  - ["Jakie mam przypomnienia?", reminder_status, {}, "an example sentence"]
+  - ["Przypomnij mi o siedemnastej, żebym zadzwonił do mamy.", remind_me, {reminder: o 17 żebym zadzwonił do mamy}, "time first, żebym"]
+  - ["Przypomnij mi w każdy wtorek o dziewiętnastej wynieść śmieci.", remind_me, {reminder: w każdy wtorek o 19 wynieść śmieci}, "repeating, an infinitive"]
+  - ["Przypomnij mi za dziesięć minut sprawdzić piekarnik.", remind_me, {reminder: za 10 minut sprawdzić piekarnik}, "from now"]
+  - ["Przypomnij mi jutro o dziewiątej, żebym zadzwonił do dentysty.", remind_me, {reminder: jutro o 9 żebym zadzwonił do dentysty}, "a day and a time first"]
+  - ["Przypomnij mi, żebym odpoczął dziesięć minut o siedemnastej.", remind_me, {reminder: żebym odpoczął dziesięć minut o 17}, "a length that is the reminder's"]
+  - ["Przypomnij mi kupić mleko.", remind_me, {reminder: kupić mleko}, "no time: the to-do list"]
+  - ["Anuluj przypomnienie o mamie.", cancel_reminder, {reminder: o mamie}, "what it is about"]
+  - ["Usuń przypomnienie na jutro.", cancel_reminder, {reminder: na jutro}, "its day, its na kept (WHEN_STARTS)"]
+  - ["Anuluj przypomnienie o siedemnastej.", cancel_reminder, {reminder: o siedemnastej}, "its time"]
+  - ["Anuluj moje przypomnienie.", cancel_reminder, {}, "the only one, or which"]
+  - ["Co mam dzisiaj w kalendarzu?", my_calendar, {}, "the speaker's calendar"]
+  - ["Ustaw budzik we wtorek na szóstą.", set_alarm, {time: we wtorek na szóstą}, "starts with we (WHEN_STARTS)"]
+  - ["Przypomnij mi w piątek o dziewiątej zadzwonić do mamy.", remind_me, {reminder: w piątek o 9 zadzwonić do mamy}, "starts with w (WHEN_STARTS)"]

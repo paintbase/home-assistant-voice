@@ -1,0 +1,50 @@
+[
+  {
+    "path": "upstream/direct-websocket-firmware",
+    "repository": "https://github.com/maxmaxme/home-assistant-voice-pe.git",
+    "commit": "f7c4806d65649ad9ea031b2eb2a7f120c94794e2",
+    "tree": "a583f6cdc96a6e608b61c6cf04a5e4008bc49ae2"
+  },
+  {
+    "path": "upstream/home-llm",
+    "repository": "https://github.com/acon96/home-llm.git",
+    "commit": "83531a95fc4beecec9c38c996a9b033426691802",
+    "tree": "5e1f5510f60398140d037bfa24fbf32d2af75ed8"
+  },
+  {
+    "path": "upstream/open-voice-pe",
+    "repository": "https://github.com/mike-nott/open-voice-pe.git",
+    "commit": "f96d4fcd0a0da2f5cd78d0cca45ab9103f0ca1a0",
+    "tree": "dc91af3b5354ee31f32b351ad77e3033fc1127d2"
+  },
+  {
+    "path": "upstream/pivot-firmware",
+    "repository": "https://github.com/alistairmerritt/pivot-firmware.git",
+    "commit": "bbe2edebf034bd0b19411b5d7399b1eb4d414bd0",
+    "tree": "b1ddea8c425b077ce523cbddca0c6bf5eda2542b"
+  },
+  {
+    "path": "upstream/voice-incubator",
+    "repository": "https://github.com/OHF-Voice/voice-incubator.git",
+    "commit": "29203d88e4be6e478915a0b1c1de64f8399db497",
+    "tree": "366a65fac12e80c50e060a50cd5875273c5e565e"
+  },
+  {
+    "path": "upstream/voice-incubator-firmware",
+    "repository": "https://github.com/OHF-Voice/firmware-voice-incubator.git",
+    "commit": "578dcc7338ef21b4cdbd55c4f2f5968a20436f7f",
+    "tree": "9b58b38fb3d9288e38999803b7f0e51ea01c65c1"
+  },
+  {
+    "path": "upstream/voice-incubator-integration",
+    "repository": "https://github.com/OHF-Voice/integration-voice-incubator.git",
+    "commit": "3b1e1b3881f58c6f67c3a441a654af3c838a850a",
+    "tree": "d089b0b5f393b5c46b0e23b61f8b82c27e9d3708"
+  },
+  {
+    "path": "upstream/voice-pe-firmware",
+    "repository": "https://github.com/esphome/home-assistant-voice-pe.git",
+    "commit": "a0e98ab0359a3c788ee96d0fff6289c5c095547c",
+    "tree": "d9712deefc55872689584941c006df2b75a918ad"
+  }
+]

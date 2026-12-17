@@ -1,0 +1,11 @@
+# Keeps the SHA-pinned GitHub Actions current. Each update arrives as a pull
+# request showing the new commit, so nothing changes without a review.
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: monthly
+    groups:
+      actions:
+        patterns: ["*"]

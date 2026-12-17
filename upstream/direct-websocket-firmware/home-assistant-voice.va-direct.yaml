@@ -1,0 +1,1910 @@
+substitutions:
+  # Phases of the Voice Assistant
+  # The voice assistant is ready to be triggered by a wake word
+  voice_assist_idle_phase_id: '1'
+  # The voice assistant is waiting for a voice command (after being triggered by the wake word)
+  voice_assist_waiting_for_command_phase_id: '2'
+  # The voice assistant is listening for a voice command
+  voice_assist_listening_for_command_phase_id: '3'
+  # The voice assistant is currently processing the command
+  voice_assist_thinking_phase_id: '4'
+  # The voice assistant is replying to the command
+  voice_assist_replying_phase_id: '5'
+  # The voice assistant is not ready
+  voice_assist_not_ready_phase_id: '10'
+  # The voice assistant encountered an error
+  voice_assist_error_phase_id: '11'
+  # Substitutions for audio files. Local copies (byte-identical to upstream
+  # dev's sounds/, refreshed by upstream syncs) instead of upstream's
+  # github.com/.../raw/dev/sounds/ URLs: no network fetch at compile time, so
+  # a GitHub outage can't fail the build, and the firmware no longer picks up
+  # whatever upstream's dev branch happens to hold that day.
+  jack_connected_sound_file: sounds/jack_connected.flac
+  jack_disconnected_sound_file: sounds/jack_disconnected.flac
+  mute_switch_on_sound_file: sounds/mute_switch_on.flac
+  mute_switch_off_sound_file: sounds/mute_switch_off.flac
+  wake_word_triggered_sound_file: sounds/wake_word_triggered.flac
+  center_button_press_sound_file: sounds/center_button_press.flac
+  center_button_double_press_sound_file: sounds/center_button_double_press.flac
+  center_button_triple_press_sound_file: sounds/center_button_triple_press.flac
+  center_button_long_press_sound_file: sounds/center_button_long_press.flac
+  factory_reset_initiated_sound_file: sounds/factory_reset_initiated.mp3
+  factory_reset_cancelled_sound_file: sounds/factory_reset_cancelled.mp3
+  factory_reset_confirmed_sound_file: sounds/factory_reset_confirmed.mp3
+  easter_egg_tick_sound_file: sounds/easter_egg_tick.mp3
+  easter_egg_tada_sound_file: sounds/easter_egg_tada.mp3
+  error_cloud_expired_sound_file: sounds/error_cloud_expired_30.mp3
+  # va-direct: arguments for va_core's input-policy calls (va_client.h) —
+  # the HA media state the button decision needs, and whether a mww
+  # detection is the stop model (its label has been seen as "Stop").
+  button_media_state: 'id(external_media_player).state == media_player::MediaPlayerState::MEDIA_PLAYER_STATE_ANNOUNCING, id(external_media_player).state == media_player::MediaPlayerState::MEDIA_PLAYER_STATE_PLAYING'
+  wake_is_stop: 'wake_word == "Stop" || wake_word == "stop"'
+  # va-direct: voice-assistant WS endpoint on the Pi (mDNS resolves on LAN).
+  va_url: "ws://va.local:3002/voice"
+  # va_device_token must be defined in secrets.yaml (do NOT inline)
+  # Git commit this image was built from; flash-all.sh passes it with
+  # `-s fw_rev`, so a plain `esphome run` reports "local".
+  fw_rev: local
+
+esphome:
+  name: home-assistant-voice
+  friendly_name: Home Assistant Voice
+  name_add_mac_suffix: true
+  min_version: 2026.11.3
+  on_boot:
+    priority: 375
+    then:
+      # Run the script to refresh the LED status
+      - script.execute: control_leds
+      - delay: 1s
+      - switch.turn_on: internal_speaker_amp
+      # va-direct: original on_client_connected did clear-init + start-mww +
+      # phase=idle. Replicate here. The control_leds dispatcher will route
+      # to no_ha_connection (red twinkle) until both wifi and va_client WS
+      # come up — then it falls through to the idle phase naturally.
+      - lambda: id(init_in_progress) = false;
+      # The assistant's voice rides the same codec volume / mute as every other
+      # sound (see the media_player hooks) — va_client's own multiplier only
+      # mirrors mute.
+      - lambda: 'id(va).set_volume(id(external_media_player).is_muted() ? 0.0f : 1.0f);'
+      - micro_wake_word.start:
+      - lambda: id(voice_assistant_phase) = ${voice_assist_idle_phase_id};
+      - script.execute: control_leds
+      # If after 10 minutes, the device is still initializing (It did not yet connect to Home Assistant), turn off the init_in_progress variable and run the script to refresh the LED status
+      - delay: 10min
+      - if:
+          condition:
+            lambda: return id(init_in_progress);
+          then:
+            - lambda: id(init_in_progress) = false;
+            - script.execute: control_leds
+
+esp32:
+  board: esp32-s3-devkitc-1
+  cpu_frequency: 240MHz
+  variant: esp32s3
+  flash_size: 16MB
+  framework:
+    type: esp-idf
+    version: recommended
+    sdkconfig_options:
+      CONFIG_ESP32S3_DATA_CACHE_64KB: "y"
+      CONFIG_ESP32S3_DATA_CACHE_LINE_64B: "y"
+      CONFIG_ESP32S3_INSTRUCTION_CACHE_32KB: "y"
+
+      # Moves instructions and read only data from flash into PSRAM on boot.
+      # Both enabled allows instructions to execute while a flash operation is in progress without needing to be placed in IRAM.
+      # Considerably speeds up mWW at the cost of using more PSRAM.
+      CONFIG_SPIRAM_RODATA: "y"
+      CONFIG_SPIRAM_FETCH_INSTRUCTIONS: "y"
+
+      CONFIG_BT_ALLOCATION_FROM_SPIRAM_FIRST: "y"
+      CONFIG_BT_BLE_DYNAMIC_ENV_MEMORY: "y"
+
+      CONFIG_MBEDTLS_EXTERNAL_MEM_ALLOC: "y"
+      CONFIG_MBEDTLS_SSL_PROTO_TLS1_3: "y"  # TLS1.3 support isn't enabled by default in IDF 5.1.5
+
+wifi:
+  id: wifi_id
+  # Skips the full multi-channel scan before connecting — that scan was what made
+  # the SoftAP fallback flaky (radio busy hopping channels instead of holding the AP).
+  fast_connect: true
+  # va-direct: provisioning happens via improv (BLE/serial) or, as a fallback,
+  # by joining this AP and using the captive portal below. Once provisioned,
+  # credentials live in NVS — no inline ssid/password in this yaml.
+  ap:
+    ssid: "Voice PE Setup"
+    password: !secret ap_password
+  on_connect:
+    - delay: 5s  # give improv results time to transmit
+    - ble.disable:
+    - lambda: id(improv_ble_in_progress) = false;
+    - script.execute: control_leds
+    # Enable/disable Sendspin static adjustment delay if the jack is plugged in or not
+    - if:
+        condition:
+          - binary_sensor.is_on: jack_plugged
+        then:
+          - sendspin.media_source.enable_static_delay_adjustment:
+        else:
+          - sendspin.media_source.disable_static_delay_adjustment:
+  on_disconnect:
+    - script.execute: control_leds
+
+captive_portal:
+
+logger:
+  level: DEBUG
+  logs:
+    sensor: WARN  # avoids logging debug sensor updates
+
+ota:
+  - platform: esphome
+    id: ota_esphome
+
+# va-direct: `api:` is back, but ONLY as an entity/announcement channel —
+# the voice path stays on the va_client WS; HA has no voice_assistant role
+# here. Re-added so HA sees the device and its `Media Player` entity, letting
+# scripts/automations play announcements (tts.speak, play_media with
+# announce) through the existing announcement mixer input without touching
+# the assistant's audio. Also restores stock mDNS advertisement, so the
+# manual `_esphomelib._tcp` workaround for `esphome run` discovery is gone.
+api:
+  id: api_id
+  encryption:  # Uses key set by Home Assistant
+  # Stock default (15min) reboots the device when no API client is connected.
+  # Here HA is optional — the voice path must survive HA being down.
+  reboot_timeout: 0s
+
+# va-direct: WiFi provisioning blocks moved out of factory.yaml into the main
+# config since we don't use the upstream two-tier factory build.
+improv_serial:
+
+# The BLE name is NOT fixed at runtime: with `name_add_mac_suffix: true`
+# esp32_ble appends "-<mac6>" to this base (esphome ≥2026.6, ble.cpp), so two
+# unprovisioned units advertise distinct Improv names (ha-voice-pe-7f0d04, …).
+# Kept short deliberately — base + suffix must fit BLE's 20-char name limit.
+esp32_ble:
+  name: ha-voice-pe
+
+esp32_improv:
+  authorizer: center_button
+  on_start:
+    - lambda: id(improv_ble_in_progress) = true;
+    - script.execute: control_leds
+  on_provisioned:
+    - lambda: id(improv_ble_in_progress) = false;
+    - script.execute: control_leds
+  on_stop:
+    - lambda: id(improv_ble_in_progress) = false;
+    - script.execute: control_leds
+
+i2c:
+  - id: internal_i2c
+    sda: GPIO5
+    scl: GPIO6
+    frequency: 400kHz
+
+psram:
+  mode: octal
+  speed: 80MHz
+  ignore_not_found: false  # The VPE has PSRAM, so this is safe. Allows configuring WiFi driver to use more resources (done automatically by the speaker media player)
+
+globals:
+  # Global index for our LEDs. So that switching between different animation does not lead to unwanted effects.
+  - id: global_led_animation_index
+    type: int
+    restore_value: no
+    initial_value: '0'
+  # Global initialization variable. Initialized to true and set to false once everything is connected. Only used to have a smooth "plugging" experience
+  - id: init_in_progress
+    type: bool
+    restore_value: no
+    initial_value: 'true'
+  # Global variable storing the state of ImprovBLE. Used to draw different LED animations
+  - id: improv_ble_in_progress
+    type: bool
+    restore_value: no
+    initial_value: 'false'
+  # Global variable tracking the phase of the voice assistant (defined above). Initialized to not_ready
+  - id: voice_assistant_phase
+    type: int
+    restore_value: no
+    initial_value: ${voice_assist_not_ready_phase_id}
+  # Global variable tracking if the dial was recently touched.
+  - id: dial_touched
+    type: bool
+    restore_value: no
+    initial_value: 'false'
+  # Global variable tracking if the LED color was recently changed.
+  - id: color_changed
+    type: bool
+    restore_value: no
+    initial_value: 'false'
+  # Global variable tracking if the jack has been plugged touched.
+  - id: jack_plugged_recently
+    type: bool
+    restore_value: no
+    initial_value: 'false'
+  # Global variable tracking if the jack has been unplugged touched.
+  - id: jack_unplugged_recently
+    type: bool
+    restore_value: no
+    initial_value: 'false'
+  # Global variable storing if a factory reset was requested. If it is set to true, the device will factory reset once the center button is released
+  - id: factory_reset_requested
+    type: bool
+    restore_value: no
+    initial_value: 'false'
+
+switch:
+  # This is the master mute switch. It is exposed to Home Assistant. The user can only turn it on and off if the hardware switch is off. (The hardware switch overrides the software one)
+  - platform: template
+    id: master_mute_switch
+    restore_mode: RESTORE_DEFAULT_OFF
+    icon: "mdi:microphone-off"
+    name: Mute
+    entity_category: config
+    lambda: |-
+      // Muted either if the hardware mute switch is on or the microphone's software mute switch is enabled
+      if (id(hardware_mute_switch).state || id(i2s_mics).get_mute_state()) {
+        return true;
+      } else {
+        return false;
+      }
+    turn_on_action:
+      - if:
+          condition:
+            binary_sensor.is_off: hardware_mute_switch
+          then:
+            - microphone.mute:
+    turn_off_action:
+      - if:
+          condition:
+            binary_sensor.is_off: hardware_mute_switch
+          then:
+            - microphone.unmute:
+    on_turn_on:
+      # A listening window would just stream silence until a watchdog fired.
+      - lambda: id(va)->on_mic_muted();
+      - script.execute: control_leds
+    on_turn_off:
+      - script.execute: control_leds
+  # Disable physical controls switch
+  - platform: template
+    id: disable_buttons
+    name: Disable physical controls
+    icon: "mdi:button-pointer"
+    entity_category: config
+    optimistic: true
+    restore_mode: RESTORE_DEFAULT_OFF
+    disabled_by_default: true
+  # Wake-word beep is server-driven: gated by id(va)->wake_sound_enabled(),
+  # set from the voice-assistant `hello` (realtime.wakeChime). The old local
+  # `wake_sound` template switch stays removed even with `api:` back — the
+  # web panel is the single source of truth for this knob.
+  - platform: gpio
+    pin: GPIO47
+    id: internal_speaker_amp
+    name: "Internal speaker amp"
+    entity_category: config
+    restore_mode: ALWAYS_OFF
+    internal: true
+
+binary_sensor:
+  # Center Button. Used for many things (See on_multi_click)
+  - platform: gpio
+    id: center_button
+    pin:
+      number: GPIO0
+      inverted: true
+    on_press:
+      - if:
+          condition:
+            switch.is_off: disable_buttons
+          then:
+            - script.execute: control_leds
+    on_release:
+      - if:
+          condition:
+            switch.is_off: disable_buttons
+          then:
+            - script.execute: control_leds
+      # If a factory reset is requested, factory reset on release
+      - if:
+          condition:
+            lambda: return id(factory_reset_requested);
+          then:
+            - button.press: factory_reset_button
+    on_multi_click:
+      # Simple Click: do the most specific thing available. The decision is
+      # va_core's button_action() — announcement, then the assistant's own
+      # turn, then HA media, then a new turn — asked in back-to-back nested
+      # conditions (nothing runs between them, so it is one decision). yaml
+      # only performs the chosen action.
+      - timing:
+          - ON for at most 1s
+          - OFF for at least 0.25s
+        then:
+          - if:
+              condition:
+                lambda: return !id(init_in_progress) && !id(color_changed) && !id(disable_buttons).state;
+              then:
+                - if:
+                    condition:
+                      lambda: 'return id(va)->button_action(${button_media_state}) == va_client::ButtonAction::StopAnnouncement;'
+                    then:
+                      - media_player.stop:
+                          announcement: true
+                          id: external_media_player
+                    else:
+                      - if:
+                          condition:
+                            lambda: 'return id(va)->button_action(${button_media_state}) == va_client::ButtonAction::Cancel;'
+                          then:
+                            # A turn is in flight (listening / thinking /
+                            # replying / follow-up window): cancel it. No
+                            # chime, no new session.
+                            - lambda: id(va)->send_interrupt();
+                            - speaker.stop:
+                                id: media_resampling_speaker
+                          else:
+                            - if:
+                                condition:
+                                  lambda: 'return id(va)->button_action(${button_media_state}) == va_client::ButtonAction::PauseMedia;'
+                                then:
+                                  - media_player.pause:
+                                      id: external_media_player
+                                else:
+                                  - if:
+                                      condition:
+                                        switch.is_off: master_mute_switch
+                                      then:
+                                        - if:
+                                            condition:
+                                              lambda: 'return id(va)->button_action(${button_media_state}) == va_client::ButtonAction::NotConnected;'
+                                            then:
+                                              # Backend down: don't pretend to
+                                              # listen — the error chime makes
+                                              # the failure audible.
+                                              - script.execute:
+                                                  id: play_sound
+                                                  priority: true
+                                                  sound_file: "error_cloud_expired"
+                                            else:
+                                              - script.execute:
+                                                  id: play_sound
+                                                  priority: true
+                                                  sound_file: "center_button_press_sound"
+                                              - wait_until:
+                                                  condition:
+                                                    not:
+                                                      media_player.is_announcing:
+                                                        id: external_media_player
+                                                  timeout: 2s
+                                              - delay: 600ms
+                                              - lambda: id(va)->start_session();
+      # Double Click
+      #  . Exposed as an event entity. To be used in automations inside Home Assistant
+      - timing:
+          - ON for at most 1s
+          - OFF for at most 0.25s
+          - ON for at most 1s
+          - OFF for at least 0.25s
+        then:
+          - if:
+              condition:
+                lambda: return !id(init_in_progress) && !id(color_changed) && !id(disable_buttons).state;
+              then:
+                - script.execute:
+                    id: play_sound
+                    priority: false
+                    sound_file: "center_button_double_press_sound"
+                - event.trigger:
+                    id: button_press_event
+                    event_type: "double_press"
+      # Triple Click
+      #  . Exposed as an event entity. To be used in automations inside Home Assistant
+      - timing:
+          - ON for at most 1s
+          - OFF for at most 0.25s
+          - ON for at most 1s
+          - OFF for at most 0.25s
+          - ON for at most 1s
+          - OFF for at least 0.25s
+        then:
+          - if:
+              condition:
+                lambda: return !id(init_in_progress) && !id(color_changed) && !id(disable_buttons).state;
+              then:
+                - script.execute:
+                    id: play_sound
+                    priority: false
+                    sound_file: "center_button_triple_press_sound"
+                - event.trigger:
+                    id: button_press_event
+                    event_type: "triple_press"
+      # Long Press
+      #  . Exposed as an event entity. To be used in automations inside Home Assistant
+      - timing:
+          - ON for at least 1s
+        then:
+          - if:
+              condition:
+                lambda: return !id(init_in_progress) && !id(color_changed) && !id(disable_buttons).state;
+              then:
+                - script.execute:
+                    id: play_sound
+                    priority: false
+                    sound_file: "center_button_long_press_sound"
+                - light.turn_off: voice_assistant_leds
+                - event.trigger:
+                    id: button_press_event
+                    event_type: "long_press"
+      # Very important do not remove. Trust me :D
+      - timing:
+          # H ....
+          - ON for at most 0.2s
+          - OFF for 0s to 2s
+          - ON for at most 0.2s
+          - OFF for 0s to 2s
+          - ON for at most 0.2s
+          - OFF for 0s to 2s
+          - ON for at most 0.2s
+          - OFF for 0.5s to 2s
+          # A ._
+          - ON for at most 0.2s
+          - OFF for 0s to 2s
+          - ON for 0.2s to 2s
+        then:
+          - if:
+              condition:
+                lambda: return !id(init_in_progress);
+              then:
+                - light.turn_on:
+                    brightness: 100%
+                    id: voice_assistant_leds
+                    effect: "Tick"
+                - script.execute:
+                    id: play_sound
+                    priority: true
+                    sound_file: "easter_egg_tick_sound"
+                - delay: 4s
+                - light.turn_off: voice_assistant_leds
+                - script.execute:
+                    id: play_sound
+                    priority: true
+                    sound_file: "easter_egg_tada_sound"
+                - light.turn_on:
+                    brightness: 100%
+                    id: voice_assistant_leds
+                    effect: "Rainbow"
+                - event.trigger:
+                    id: button_press_event
+                    event_type: "easter_egg_press"
+      # Factory Reset Warning
+      #  . Audible and Visible warning.
+      - timing:
+          - ON for at least 10s
+        then:
+          - if:
+              condition:
+                lambda: return !id(dial_touched);
+              then:
+                - light.turn_on:
+                    brightness: 100%
+                    id: voice_assistant_leds
+                    effect: "Factory Reset Coming Up"
+                - script.execute:
+                    id: play_sound
+                    priority: true
+                    sound_file: "factory_reset_initiated_sound"
+                - wait_until:
+                    binary_sensor.is_off: center_button
+                - if:
+                    condition:
+                      lambda: return !id(factory_reset_requested);
+                    then:
+                      - light.turn_off: voice_assistant_leds
+                      - script.execute:
+                          id: play_sound
+                          priority: true
+                          sound_file: "factory_reset_cancelled_sound"
+      # Factory Reset Confirmed.
+      #  . Audible warning to prompt user to release the button
+      #  . Set factory_reset_requested to true
+      - timing:
+          - ON for at least 22s
+        then:
+          - if:
+              condition:
+                lambda: return !id(dial_touched);
+              then:
+                - script.execute:
+                    id: play_sound
+                    priority: true
+                    sound_file: "factory_reset_confirmed_sound"
+                - light.turn_on:
+                    brightness: 100%
+                    red: 100%
+                    green: 0%
+                    blue: 0%
+                    id: voice_assistant_leds
+                    effect: "none"
+                - lambda: id(factory_reset_requested) = true;
+
+  # Hardware mute switch (Side of the device)
+  - platform: gpio
+    id: hardware_mute_switch
+    internal: true
+    pin: GPIO3
+    on_press:
+      # Play mute on sound only if software mute isn't enabled
+      - if:
+          condition:
+            - switch.is_off: master_mute_switch
+          then:
+            - script.execute:
+                id: play_sound
+                priority: false
+                sound_file: "mute_switch_on_sound"
+    on_release:
+      - script.execute:
+          id: play_sound
+          priority: false
+          sound_file: "mute_switch_off_sound"
+      - microphone.unmute:
+  # Audio Jack Plugged sensor
+  - platform: gpio
+    id: jack_plugged
+    # Debouncing it a bit because it can be activated back and forth as you plug the audio jack
+    filters:
+      - delayed_on: 200ms
+      - delayed_off: 200ms
+    pin:
+      number: GPIO17
+    # When the jack is plugged in:
+    #  - LED animation
+    #  - Enable Sendspin static delay adjustment to apply the persisted delay when using the external audio output
+    #  - Sound played
+    on_press:
+      - lambda: id(jack_plugged_recently) = true;
+      - sendspin.media_source.enable_static_delay_adjustment:
+      - script.execute: control_leds
+      - delay: 200ms
+      - script.execute:
+          id: play_sound
+          priority: false
+          sound_file: "jack_connected_sound"
+      - delay: 800ms
+      - lambda: id(jack_plugged_recently) = false;
+      - script.execute: control_leds
+    # When the jack is unplugged:
+    #  - LED animation
+    #  - Disable Sendspin static delay adjustment when using the internal speaker
+    #  - Sound played
+    on_release:
+      - lambda: id(jack_unplugged_recently) = true;
+      - script.execute: control_leds
+      - sendspin.media_source.disable_static_delay_adjustment:
+      - delay: 200ms
+      - script.execute:
+          id: play_sound
+          priority: false
+          sound_file: "jack_disconnected_sound"
+      - delay: 800ms
+      - lambda: id(jack_unplugged_recently) = false;
+      - script.execute: control_leds
+
+light:
+  # Hardware LED ring. Not used because remapping needed
+  - platform: esp32_rmt_led_strip
+    id: leds_internal
+    pin: GPIO21
+    bit0_high: 300ns
+    bit0_low: 975ns
+    bit1_high: 650ns
+    bit1_low: 650ns
+    reset_low: 300us
+    reset_high: 0us
+    max_refresh_rate: 15ms
+    num_leds: 12
+    rgb_order: GRB
+    rmt_symbols: 192
+    default_transition_length: 0ms
+    power_supply: led_power
+
+  # Voice Assistant LED ring. Remapping of the internal LED.
+  # This light is not exposed. The device controls it
+  - platform: partition
+    id: voice_assistant_leds
+    internal: true
+    default_transition_length: 0ms
+    segments:
+      - id: leds_internal
+        from: 7
+        to: 11
+      - id: leds_internal
+        from: 0
+        to: 6
+    effects:
+      - addressable_lambda:
+          name: "Waiting for Command"
+          update_interval: 100ms
+          lambda: |-
+            auto light_color = id(led_ring).current_values;
+            Color color(light_color.get_red() * 255, light_color.get_green() * 255,
+                  light_color.get_blue() * 255);
+            for (uint8_t i = 0; i < 12; i++) {
+              if (i == id(global_led_animation_index) % 12) {
+                it[i] = color;
+              } else if (i == (id(global_led_animation_index) + 11) % 12) {
+                it[i] = color * 192;
+              } else if (i == (id(global_led_animation_index) + 10) % 12) {
+                it[i] = color * 128;
+              } else if (i == (id(global_led_animation_index) + 6) % 12) {
+                it[i] = color;
+              } else if (i == (id(global_led_animation_index) + 5) % 12) {
+                it[i] = color * 192;
+              } else if (i == (id(global_led_animation_index) + 4) % 12) {
+                it[i] = color * 128;
+              } else {
+                it[i] = Color::BLACK;
+              }
+            }
+            id(global_led_animation_index) = (id(global_led_animation_index) + 1) % 12;
+      - addressable_lambda:
+          name: "Listening For Command"
+          update_interval: 50ms
+          lambda: |-
+            auto light_color = id(led_ring).current_values;
+            Color color(light_color.get_red() * 255, light_color.get_green() * 255,
+                  light_color.get_blue() * 255);
+            for (uint8_t i = 0; i < 12; i++) {
+              if (i == id(global_led_animation_index) % 12) {
+                it[i] = color;
+              } else if (i == (id(global_led_animation_index) + 11) % 12) {
+                it[i] = color * 192;
+              } else if (i == (id(global_led_animation_index) + 10) % 12) {
+                it[i] = color * 128;
+              } else if (i == (id(global_led_animation_index) + 6) % 12) {
+                it[i] = color;
+              } else if (i == (id(global_led_animation_index) + 5) % 12) {
+                it[i] = color * 192;
+              } else if (i == (id(global_led_animation_index) + 4) % 12) {
+                it[i] = color * 128;
+              } else {
+                it[i] = Color::BLACK;
+              }
+            }
+            id(global_led_animation_index) = (id(global_led_animation_index) + 1) % 12;
+      - addressable_lambda:
+          name: "Thinking"
+          update_interval: 10ms
+          lambda: |-
+            static uint8_t brightness_step = 0;
+            static bool brightness_decreasing = true;
+            static uint8_t brightness_step_number = 10;
+            if (initial_run) {
+              brightness_step = 0;
+              brightness_decreasing = true;
+            }
+            auto light_color = id(led_ring).current_values;
+            Color color(light_color.get_red() * 255, light_color.get_green() * 255,
+                  light_color.get_blue() * 255);
+            for (uint8_t i = 0; i < 12; i++) {
+              if (i == id(global_led_animation_index) % 12) {
+                it[i] = color * uint8_t(255/brightness_step_number*(brightness_step_number-brightness_step));
+              } else if (i == (id(global_led_animation_index) + 6) % 12) {
+                it[i] = color * uint8_t(255/brightness_step_number*(brightness_step_number-brightness_step));
+              } else {
+                it[i] = Color::BLACK;
+              }
+            }
+            if (brightness_decreasing) {
+              brightness_step++;
+            } else {
+              brightness_step--;
+            }
+            if (brightness_step == 0 || brightness_step == brightness_step_number) {
+              brightness_decreasing = !brightness_decreasing;
+            }
+      - addressable_lambda:
+          name: "Replying"
+          update_interval: 50ms
+          lambda: |-
+            id(global_led_animation_index) = (12 + id(global_led_animation_index) - 1) % 12;
+            auto light_color = id(led_ring).current_values;
+            Color color(light_color.get_red() * 255, light_color.get_green() * 255,
+                  light_color.get_blue() * 255);
+            for (uint8_t i = 0; i < 12; i++) {
+              if (i == (id(global_led_animation_index)) % 12) {
+                it[i] = color;
+              } else if (i == ( id(global_led_animation_index) + 1) % 12) {
+                it[i] = color * 192;
+              } else if (i == ( id(global_led_animation_index) + 2) % 12) {
+                it[i] = color * 128;
+              } else if (i == ( id(global_led_animation_index) + 6) % 12) {
+                it[i] = color;
+              } else if (i == ( id(global_led_animation_index) + 7) % 12) {
+                it[i] = color * 192;
+              } else if (i == ( id(global_led_animation_index) + 8) % 12) {
+                it[i] = color * 128;
+              } else {
+                it[i] = Color::BLACK;
+              }
+            }
+      - addressable_lambda:
+          name: "Muted or Silent"
+          update_interval: 16ms
+          lambda: |-
+            static int8_t index = 0;
+            Color muted_color(255, 0, 0);
+            auto light_color = id(led_ring).current_values;
+            Color color(light_color.get_red() * 255, light_color.get_green() * 255,
+                  light_color.get_blue() * 255);
+            for (uint8_t i = 0; i < 12; i++) {
+              if ( light_color.get_state() ) {
+                it[i] = color;
+              } else {
+                it[i] = Color::BLACK;
+              }
+            }
+            if ( id(master_mute_switch).state ) {
+              it[2] = Color::BLACK;
+              it[3] = muted_color;
+              it[4] = Color::BLACK;
+              it[8] = Color::BLACK;
+              it[9] = muted_color;
+              it[10] = Color::BLACK;
+            }
+            if ( id(external_media_player).volume == 0.0f || id(external_media_player).is_muted() ) {
+              it[5] = Color::BLACK;
+              it[6] = muted_color;
+              it[7] = Color::BLACK;
+            }
+      - addressable_lambda:
+          name: "Voice kit startup failed"
+          # update_interval: 16ms
+          lambda: |-
+            static int8_t index = 0;
+            Color fail_color(255, 0, 0);
+            for (uint8_t i = 0; i < 12; i++) {
+              if (i % 3) {
+                it[i] = Color::BLACK;
+              } else {
+                it[i] = fail_color;
+              }
+            }
+      - addressable_lambda:
+          name: "Volume Display"
+          update_interval: 50ms
+          lambda: |-
+            auto light_color = id(led_ring).current_values;
+            Color color(light_color.get_red() * 255, light_color.get_green() * 255,
+                  light_color.get_blue() * 255);
+            Color silenced_color(255, 0, 0);
+            auto volume_ratio = 12.0f * id(external_media_player).volume;
+            for (uint8_t i = 0; i < 12; i++) {
+              if (i <= volume_ratio) {
+                it[(6+i)%12] = color * min( 255.0f * (volume_ratio - i) , 255.0f ) ;
+              } else {
+                it[(6+i)%12] = Color::BLACK;
+              }
+            }
+            if (id(external_media_player).volume == 0.0f) {
+              it[6] = silenced_color;
+            }
+      - addressable_lambda:
+          name: "Center Button Touched"
+          update_interval: 16ms
+          lambda: |-
+            if (initial_run) {
+              // set voice_assistant_leds light to colors based on led_ring
+              auto led_ring_cv = id(led_ring).current_values;
+              auto va_leds_call = id(voice_assistant_leds).make_call();
+              va_leds_call.from_light_color_values(led_ring_cv);
+              va_leds_call.set_brightness( min ( max( id(led_ring).current_values.get_brightness() , 0.2f ) + 0.1f , 1.0f ) );
+              va_leds_call.set_state(true);
+              va_leds_call.perform();
+            }
+            auto light_color = id(voice_assistant_leds).current_values;
+            Color color(light_color.get_red() * 255, light_color.get_green() * 255,
+                  light_color.get_blue() * 255);
+            for (uint8_t i = 0; i < 12; i++) {
+              it[i] = color;
+            }
+      - addressable_twinkle:
+          name: "Twinkle"
+          twinkle_probability: 50%
+      - addressable_lambda:
+          name: "Error"
+          update_interval: 10ms
+          lambda: |-
+            static uint8_t brightness_step = 0;
+            static bool brightness_decreasing = true;
+            static uint8_t brightness_step_number = 10;
+            if (initial_run) {
+              brightness_step = 0;
+              brightness_decreasing = true;
+            }
+            Color error_color(255, 0, 0);
+            for (uint8_t i = 0; i < 12; i++) {
+              it[i] = error_color * uint8_t(255/brightness_step_number*(brightness_step_number-brightness_step));
+            }
+            if (brightness_decreasing) {
+              brightness_step++;
+            } else {
+              brightness_step--;
+            }
+            if (brightness_step == 0 || brightness_step == brightness_step_number) {
+              brightness_decreasing = !brightness_decreasing;
+            }
+      - addressable_rainbow:
+          name: "Rainbow"
+          width: 12
+      - addressable_lambda:
+          name: "Tick"
+          update_interval: 333ms
+          lambda: |-
+            static uint8_t index = 0;
+            Color color(255, 0, 0);
+            if (initial_run) {
+              index = 0;
+            }
+            for (uint8_t i = 0; i < 12; i++) {
+              if (i <= index ) {
+                it[i] = Color::BLACK;
+              } else {
+                it[i] = color;
+              }
+            }
+            index = (index + 1) % 12;
+      - addressable_lambda:
+          name: "Factory Reset Coming Up"
+          update_interval: 1s
+          lambda: |-
+            static uint8_t index = 0;
+            Color color(255, 0, 0);
+            if (initial_run) {
+              index = 0;
+            }
+            for (uint8_t i = 0; i < 12; i++) {
+              if (i <= index ) {
+                it[i] = color;
+              } else {
+                it[i] = Color::BLACK;
+              }
+            }
+            index = (index + 1) % 12;
+      - addressable_lambda:
+          name: "Jack Plugged"
+          update_interval: 40ms
+          lambda: |-
+            static uint8_t index = 0;
+            if (initial_run) {
+              index = 0;
+            }
+            auto light_color = id(led_ring).current_values;
+            Color color(light_color.get_red() * 255, light_color.get_green() * 255,
+                  light_color.get_blue() * 255);
+            if (index <= 6) {
+              for (uint8_t i = 0; i < 12; i++) {
+                if (i == index) {
+                  it[i] = color;
+                } else if (i == (12 - index) % 12) {
+                  it[i] = color;
+                } else {
+                  it[i] = Color::BLACK;
+                }
+              }
+            }
+            index = (index + 1);
+      - addressable_lambda:
+          name: "Jack Unplugged"
+          update_interval: 40ms
+          lambda: |-
+            static uint8_t index = 0;
+            if (initial_run) {
+              index = 0;
+            }
+            auto light_color = id(led_ring).current_values;
+            Color color(light_color.get_red() * 255, light_color.get_green() * 255,
+                  light_color.get_blue() * 255);
+            if (index <= 6) {
+              for (uint8_t i = 0; i < 12; i++) {
+                if (i == 6 - index) {
+                  it[i] = color;
+                } else if (i == (6 + index) % 12) {
+                  it[i] = color;
+                } else {
+                  it[i] = Color::BLACK;
+                }
+              }
+            }
+            index = (index + 1);
+
+  # User facing LED ring. Remapping of the internal LEDs.
+  # Exposed to be used by the user.
+  - platform: partition
+    id: led_ring
+    name: LED Ring
+    entity_category: config
+    icon: "mdi:circle-outline"
+    default_transition_length: 0ms
+    restore_mode: RESTORE_DEFAULT_OFF
+    initial_state:
+      color_mode: rgb
+      brightness: 66%
+      red: 9.4%
+      green: 73.3%
+      blue: 94.9%
+    segments:
+      - id: leds_internal
+        from: 7
+        to: 11
+      - id: leds_internal
+        from: 0
+        to: 6
+
+power_supply:
+  - id: led_power
+    pin: GPIO45
+
+sensor:
+  # The dial. Used to control volume and Hue of the LED ring.
+  - platform: rotary_encoder
+    id: dial
+    pin_a: GPIO16
+    pin_b: GPIO18
+    resolution: 2
+    on_clockwise:
+      - lambda: id(dial_touched) = true;
+      - if:
+          condition:
+            and:
+              - binary_sensor.is_off: center_button
+              - switch.is_off: disable_buttons
+          then:
+            - script.execute:
+                id: control_volume
+                increase_volume: true
+          else:
+            # TODO va-direct: sendspin_group_media_player branch dropped (no media_player); always control hue.
+            - script.execute:
+                id: control_hue
+                increase_hue: true
+    on_anticlockwise:
+      - lambda: id(dial_touched) = true;
+      - if:
+          condition:
+            and:
+              - binary_sensor.is_off: center_button
+              - switch.is_off: disable_buttons
+          then:
+            - script.execute:
+                id: control_volume
+                increase_volume: false
+          else:
+            # TODO va-direct: sendspin_group_media_player branch dropped (no media_player); always control hue.
+            - script.execute:
+                id: control_hue
+                increase_hue: false
+
+event:
+  # Event entity exposed to the user to automate on complex center button presses.
+  # The simple press is not exposed as it is used to control the device itself.
+  - platform: template
+    id: button_press_event
+    name: "Button press"
+    icon: mdi:button-pointer
+    device_class: button
+    event_types:
+      - double_press
+      - triple_press
+      - long_press
+      - easter_egg_press
+
+script:
+  # Brief solid-red ring as feedback that the "stop" wake word actually aborted
+  # an in-flight reply (otherwise the ring just silently goes idle and the user
+  # can't tell the stop registered). Invoked only from the stop-word handler;
+  # the center-button cancel path repaints straight to idle without this flash.
+  # The caller sets phase=idle first, then runs this: hold red 800 ms, then
+  # repaint via control_leds — which, being idle now, returns the ring to idle.
+  # mode: restart so a rapid second stop re-extends the flash, not stacks it.
+  - id: stop_feedback_flash
+    mode: restart
+    then:
+      - light.turn_on:
+          id: voice_assistant_leds
+          brightness: 60%
+          red: 100%
+          green: 0%
+          blue: 0%
+          effect: "none"
+      - delay: 800ms
+      - script.execute: control_leds
+  # Master script controlling the LEDs, based on different conditions : initialization in progress, wifi and api connected and voice assistant phase.
+  # For the sake of simplicity and re-usability, the script calls child scripts defined below.
+  # This script will be called every time one of these conditions is changing.
+  - id: control_leds
+    then:
+      - lambda: |
+          if (id(voice_kit_component).is_failed()) {
+            id(control_leds_voice_kit_startup_failed).execute();
+            return;
+          }
+          if (id(improv_ble_in_progress)) {
+            id(control_leds_improv_ble_state).execute();
+          } else if (id(init_in_progress)) {
+            id(control_leds_init_state).execute();
+          } else if (!id(wifi_id).is_connected() || !id(va)->is_connected()) {
+            id(control_leds_no_ha_connection_state).execute();
+          } else if (id(center_button).state) {
+            id(control_leds_center_button_touched).execute();
+          } else if (id(jack_plugged_recently)) {
+            id(control_leds_jack_plugged_recently).execute();
+          } else if (id(jack_unplugged_recently)) {
+            id(control_leds_jack_unplugged_recently).execute();
+          } else if (id(dial_touched)) {
+            id(control_leds_dial_touched).execute();
+          } else if (id(voice_assistant_phase) == ${voice_assist_waiting_for_command_phase_id}) {
+            id(control_leds_voice_assistant_waiting_for_command_phase).execute();
+          } else if (id(voice_assistant_phase) == ${voice_assist_listening_for_command_phase_id}) {
+            id(control_leds_voice_assistant_listening_for_command_phase).execute();
+          } else if (id(voice_assistant_phase) == ${voice_assist_thinking_phase_id}) {
+            id(control_leds_voice_assistant_thinking_phase).execute();
+          } else if (id(voice_assistant_phase) == ${voice_assist_replying_phase_id}) {
+            id(control_leds_voice_assistant_replying_phase).execute();
+          } else if (id(voice_assistant_phase) == ${voice_assist_error_phase_id}) {
+            id(control_leds_voice_assistant_error_phase).execute();
+          } else if (id(voice_assistant_phase) == ${voice_assist_not_ready_phase_id}) {
+            id(control_leds_voice_assistant_not_ready_phase).execute();
+          } else if (id(master_mute_switch).state) {
+            id(control_leds_muted_or_silent).execute();
+          } else if (id(external_media_player).volume == 0.0f || id(external_media_player).is_muted()) {
+            id(control_leds_muted_or_silent).execute();
+          } else if (id(voice_assistant_phase) == ${voice_assist_idle_phase_id}) {
+            id(control_leds_voice_assistant_idle_phase).execute();
+          }
+
+  # Script executed if voice_kit startup failed
+  # Static red "X"
+  - id: control_leds_voice_kit_startup_failed
+    then:
+      - light.turn_on:
+          brightness: 40%
+          red: 0%
+          green: 0%
+          blue: 0%
+          id: voice_assistant_leds
+          effect: "Voice kit startup failed"
+
+  # Script executed during Improv BLE
+  # Warm White Twinkle
+  - id: control_leds_improv_ble_state
+    then:
+      - light.turn_on:
+          brightness: 66%
+          red: 100%
+          green: 89%
+          blue: 71%
+          id: voice_assistant_leds
+          effect: "Twinkle"
+
+  # Script executed during initialization
+  # Blue Twinkle if Wifi is connected, Else solid warm white
+  - id: control_leds_init_state
+    then:
+      - if:
+          condition:
+            wifi.connected:
+          then:
+            - light.turn_on:
+                brightness: 66%
+                red: 9.4%
+                green: 73.3%
+                blue: 94.9%
+                id: voice_assistant_leds
+                effect: "Twinkle"
+          else:
+            - light.turn_on:
+                brightness: 66%
+                red: 100%
+                green: 89%
+                blue: 71%
+                id: voice_assistant_leds
+                effect: "none"
+
+  # Script executed when the device has no connection to Home Assistant
+  # Red Twinkle (This will be visible during HA updates for example)
+  - id: control_leds_no_ha_connection_state
+    then:
+      - light.turn_on:
+          brightness: 66%
+          red: 1
+          green: 0
+          blue: 0
+          id: voice_assistant_leds
+          effect: "Twinkle"
+
+  # Script executed when the voice assistant is idle (waiting for a wake word)
+  # Nothing (Either LED ring off or LED ring on if the user decided to turn the user facing LED ring on)
+  - id: control_leds_voice_assistant_idle_phase
+    then:
+      - light.turn_off: voice_assistant_leds
+      - if:
+          condition:
+            light.is_on: led_ring
+          then:
+            light.turn_on: led_ring
+
+  # Script executed when the voice assistant is waiting for a command (After the wake word)
+  # Slow clockwise spin of the LED ring.
+  - id: control_leds_voice_assistant_waiting_for_command_phase
+    then:
+      - light.turn_on:
+          brightness: !lambda return max( id(led_ring).current_values.get_brightness() , 0.2f );
+          id: voice_assistant_leds
+          effect: "Waiting for Command"
+
+  # Script executed when the voice assistant is listening to a command
+  # Fast clockwise spin of the LED ring.
+  - id: control_leds_voice_assistant_listening_for_command_phase
+    then:
+      - light.turn_on:
+          brightness: !lambda return max( id(led_ring).current_values.get_brightness() , 0.2f );
+          id: voice_assistant_leds
+          effect: "Listening For Command"
+
+  # Script executed when the voice assistant is thinking to a command
+  # The spin stops and the 2 LEDs that are currently on and blinking indicating the commend is being processed.
+  - id: control_leds_voice_assistant_thinking_phase
+    then:
+      - light.turn_on:
+          brightness: !lambda return max( id(led_ring).current_values.get_brightness() , 0.2f );
+          id: voice_assistant_leds
+          effect: "Thinking"
+
+  # Script executed when the voice assistant is thinking to a command
+  # Fast anticlockwise spin of the LED ring.
+  - id: control_leds_voice_assistant_replying_phase
+    then:
+      - light.turn_on:
+          brightness: !lambda return max( id(led_ring).current_values.get_brightness() , 0.2f );
+          id: voice_assistant_leds
+          effect: "Replying"
+
+  # Script executed when the voice assistant is in error
+  # Fast Red Pulse
+  - id: control_leds_voice_assistant_error_phase
+    then:
+      - light.turn_on:
+          brightness: !lambda return min ( max( id(led_ring).current_values.get_brightness() , 0.2f ) + 0.1f , 1.0f );
+          red: 1
+          green: 0
+          blue: 0
+          id: voice_assistant_leds
+          effect: "Error"
+
+  # Script executed when the voice assistant is muted or silent
+  # The LED next to the 2 microphones turn red / one red LED next to the speaker grill
+  - id: control_leds_muted_or_silent
+    then:
+      - light.turn_on:
+          brightness: !lambda return max( id(led_ring).current_values.get_brightness() , 0.2f );
+          id: voice_assistant_leds
+          effect: "Muted or Silent"
+
+  # Script executed when the voice assistant is not ready
+  - id: control_leds_voice_assistant_not_ready_phase
+    then:
+      - light.turn_on:
+          brightness: 66%
+          red: 1
+          green: 0
+          blue: 0
+          id: voice_assistant_leds
+          effect: "Twinkle"
+
+  # Script executed when the dial is touched
+  # A number of LEDs turn on indicating a visual representation of the volume of the media player entity.
+  - id: control_leds_dial_touched
+    then:
+      - light.turn_on:
+          brightness: !lambda return max( id(led_ring).current_values.get_brightness() , 0.2f );
+          id: voice_assistant_leds
+          effect: "Volume Display"
+
+  # Script executed when the jack has just been unplugged
+  # A ripple effect
+  - id: control_leds_jack_unplugged_recently
+    then:
+      - light.turn_on:
+          brightness: !lambda return max( id(led_ring).current_values.get_brightness() , 0.2f );
+          id: voice_assistant_leds
+          effect: "Jack Unplugged"
+
+  # Script executed when the jack has just been plugged
+  # A ripple effect
+  - id: control_leds_jack_plugged_recently
+    then:
+      - light.turn_on:
+          brightness: !lambda return max( id(led_ring).current_values.get_brightness() , 0.2f );
+          id: voice_assistant_leds
+          effect: "Jack Plugged"
+
+  # Script executed when the center button is touched
+  # The complete LED ring turns on
+  - id: control_leds_center_button_touched
+    then:
+      - light.turn_on:
+          brightness: !lambda return min ( max( id(led_ring).current_values.get_brightness() , 0.2f ) + 0.1f , 1.0f );
+          id: voice_assistant_leds
+          effect: "Center Button Touched"
+
+  # Script executed when the volume is increased/decreased from the dial
+  - id: control_volume
+    mode: restart
+    parameters:
+      increase_volume: bool  # True: Increase volume / False: Decrease volume.
+    then:
+      - delay: 16ms
+      - if:
+          condition:
+            lambda: return increase_volume;
+          then:
+            - media_player.volume_up:
+                id: external_media_player
+          else:
+            - media_player.volume_down:
+                id: external_media_player
+      - script.execute: control_leds
+      - delay: 1s
+      - lambda: id(dial_touched) = false;
+      - sensor.rotary_encoder.set_value:
+          id: dial
+          value: 0
+      - script.execute: control_leds
+
+  # Script executed when the hue is increased/decreased from the dial
+  - id: control_hue
+    mode: restart
+    parameters:
+      increase_hue: bool  # True: Increase hue / False: Decrease hue.
+    then:
+      - delay: 16ms
+      - if:
+          condition:
+            lambda: return(abs(int(id(dial).state)) > 3 || id(color_changed));
+          then:
+            - lambda: |
+                id(color_changed) = true;
+                auto light_color = id(voice_assistant_leds).current_values;
+                int hue = 0;
+                float saturation = 0;
+                float value = 0;
+                rgb_to_hsv( light_color.get_red(),
+                            light_color.get_green(),
+                            light_color.get_blue(),
+                            hue,
+                            saturation,
+                            value);
+                if (increase_hue) {
+                  hue = (hue + 10) % 360;
+                } else {
+                  hue = (hue + 350) % 360;
+                }
+                if (saturation < 0.05) {
+                  saturation = 1;
+                }
+                float red = 0;
+                float green = 0;
+                float blue = 0;
+                hsv_to_rgb( hue,
+                            saturation,
+                            value,
+                            red,
+                            green,
+                            blue);
+                id(voice_assistant_leds).make_call().set_rgb(red, green, blue).perform();
+      - wait_until:
+          binary_sensor.is_off: center_button
+      - lambda: |
+          id(dial_touched) = false;
+          // now we "save" the new LED color/state to led_ring, maintaining its brightness and state
+          auto led_ring_call = id(led_ring).make_call();
+          auto va_leds_cv = id(voice_assistant_leds).current_values;
+          led_ring_call.from_light_color_values(va_leds_cv);
+          led_ring_call.set_brightness(id(led_ring).current_values.get_brightness());
+          led_ring_call.set_state(id(led_ring).current_values.is_on());
+          led_ring_call.perform();
+      - sensor.rotary_encoder.set_value:
+          id: dial
+          value: 0
+      - script.execute: control_leds
+      - delay: 500ms
+      - lambda: id(color_changed) = false;
+
+  # Script executed when we want to play sounds on the device.
+  # va-direct: restored verbatim from original. Routes through
+  # external_media_player → announcement_resampling_speaker → i2s_audio_speaker.
+  - id: play_sound
+    parameters:
+      priority: bool
+      sound_file: string
+    then:
+      - if:
+          condition:
+            lambda: return priority;
+          then:
+            - media_player.stop:
+                id: external_media_player
+                announcement: true
+      - lambda: |-
+          if ( (id(external_media_player).state != media_player::MediaPlayerState::MEDIA_PLAYER_STATE_ANNOUNCING ) || priority) {
+            id(external_media_player)
+              ->make_call()
+              .set_media_url("audio-file://" + sound_file)
+              .set_announcement(true)
+              .perform();
+          }
+
+i2s_audio:
+  - id: i2s_output
+    # i2s_output data pin is gpio10
+    i2s_lrclk_pin:
+      number: GPIO7
+    i2s_bclk_pin:
+      number: GPIO8
+
+  - id: i2s_input
+    # data line is GPIO15
+    i2s_lrclk_pin:
+      number: GPIO14
+    i2s_bclk_pin:
+      number: GPIO13
+
+microphone:
+  - platform: i2s_audio
+    id: i2s_mics
+    i2s_din_pin: GPIO15
+    adc_type: external
+    pdm: false
+    sample_rate: 16000
+    bits_per_sample: 32bit
+    i2s_mode: secondary
+    i2s_audio_id: i2s_input
+    channel: stereo
+
+speaker:
+  # Hardware speaker output
+  - platform: i2s_audio
+    id: i2s_audio_speaker
+    sample_rate: 48000
+    i2s_mode: secondary
+    i2s_dout_pin: GPIO10
+    bits_per_sample: 32bit
+    i2s_audio_id: i2s_output
+    dac_type: external
+    channel: stereo
+    timeout: never
+    # va-direct: stock yaml uses 100ms because an FLAC/MP3 decoder fronts the
+    # chain and buffers ahead. We push raw PCM live from a WS — jitter in
+    # chunk arrival can starve a 100ms buffer between chunks, audible as a
+    # hiss / silence gaps. Bump to 500ms.
+    buffer_duration: 500ms
+    audio_dac: aic3204_dac
+
+  # va-direct: restored from stock — mixer wraps the i2s leaf, two resamplers
+  # feed mixer inputs. The resampler/mixer chain handles 24k→48k upsample,
+  # mono→stereo, 16→32bit expansion AND drives the i2s leaf with the right
+  # startup handshake (which raw speaker.play() on the leaf was failing).
+  # va_client writes 24k mono pcm16 into media_resampling_speaker.
+  - platform: mixer
+    id: mixing_speaker
+    output_speaker: i2s_audio_speaker
+    num_channels: 2
+    task_stack_in_psram: true
+    source_speakers:
+      - id: announcement_mixing_input
+        timeout: never
+      - id: media_mixing_input
+        timeout: never
+      # va-direct: media_mixing_input is taken by va_client (the assistant's
+      # voice), so HA media playback (media library etc.) gets its own input.
+      - id: ha_media_mixing_input
+        timeout: never
+
+  - platform: resampler
+    id: announcement_resampling_speaker
+    output_speaker: announcement_mixing_input
+    sample_rate: 48000
+    bits_per_sample: 16
+  - platform: resampler
+    id: ha_media_resampling_speaker
+    output_speaker: ha_media_mixing_input
+    sample_rate: 48000
+    bits_per_sample: 16
+  - platform: resampler
+    id: media_resampling_speaker
+    output_speaker: media_mixing_input
+    sample_rate: 48000
+    bits_per_sample: 16
+
+media_player:
+  - platform: speaker_source
+    id: external_media_player
+    name: Media Player
+    # va-direct: declared media pipeline so HA transcodes plain play_media
+    # (media library) to FLAC. Without it HA ships the raw file and playback
+    # only works for formats that happen to be compiled in (raw MP3 decoded
+    # only because the mp3 chime file drags the codec in).
+    media_pipeline:
+      format: FLAC
+      num_channels: 2
+      sample_rate: 48000
+      speaker: ha_media_resampling_speaker
+      sources:
+        - http_media_source
+    announcement_pipeline:
+      format: FLAC
+      num_channels: 1
+      sample_rate: 48000
+      speaker: announcement_resampling_speaker
+      sources:
+        - audio_file_announcement_source
+        - http_announcement_source
+    volume_increment: 0.05
+    volume_min: 0.4
+    volume_max: 0.85
+    # Volume and mute already reach the assistant's voice: the media_player
+    # pushes them down its pipelines' speaker chains to the shared i2s leaf,
+    # which sets the AIC3204's hardware volume / mute — and va_client's lane
+    # (media_resampling_speaker → mixer → same leaf) plays through that DAC.
+    # Scaling the samples by the volume too attenuated the voice twice (−6 dB
+    # vs the chimes at half volume, silent at volume 0 while chimes played),
+    # so va_client stays at unity and only mirrors mute.
+    on_mute:
+      - lambda: 'id(va).set_volume(0.0f);'
+    on_unmute:
+      - lambda: 'id(va).set_volume(1.0f);'
+
+sendspin:
+  id: sendspin_hub
+  task_stack_in_psram: false
+
+audio_file:
+  - id: center_button_press_sound
+    file: ${center_button_press_sound_file}
+  - id: center_button_double_press_sound
+    file: ${center_button_double_press_sound_file}
+  - id: center_button_triple_press_sound
+    file: ${center_button_triple_press_sound_file}
+  - id: center_button_long_press_sound
+    file: ${center_button_long_press_sound_file}
+  - id: factory_reset_initiated_sound
+    file: ${factory_reset_initiated_sound_file}
+  - id: factory_reset_cancelled_sound
+    file: ${factory_reset_cancelled_sound_file}
+  - id: factory_reset_confirmed_sound
+    file: ${factory_reset_confirmed_sound_file}
+  - id: jack_connected_sound
+    file: ${jack_connected_sound_file}
+  - id: jack_disconnected_sound
+    file: ${jack_disconnected_sound_file}
+  - id: mute_switch_on_sound
+    file: ${mute_switch_on_sound_file}
+  - id: mute_switch_off_sound
+    file: ${mute_switch_off_sound_file}
+  - id: wake_word_triggered_sound
+    file: ${wake_word_triggered_sound_file}
+  - id: easter_egg_tick_sound
+    file: ${easter_egg_tick_sound_file}
+  - id: easter_egg_tada_sound
+    file: ${easter_egg_tada_sound_file}
+  - id: error_cloud_expired
+    file: ${error_cloud_expired_sound_file}
+
+media_source:
+  - platform: audio_file
+    id: audio_file_announcement_source
+  - platform: audio_http
+    id: http_announcement_source
+    buffer_size: 250000
+  - platform: audio_http
+    id: http_media_source
+    buffer_size: 250000
+  - platform: sendspin
+    id: sendspin_media_source
+    codecs: [FLAC, PCM]  # Prefer FLAC for Sendspin
+    fixed_delay: 480 microseconds  # The AIC3204 DAC used, as configured, on the VPE delays audio by 480 microseconds
+
+voice_kit:
+  id: voice_kit_component
+  i2c_id: internal_i2c
+  reset_pin: GPIO4
+  firmware:
+    url: https://github.com/esphome/voice-kit-xmos-firmware/releases/download/v1.3.1/ffva_v1.3.1_upgrade.bin
+    version: "1.3.1"
+    md5: 964635c5bf125529dab14a2472a15401
+
+# Sendspin related components are pinned to specific commits for reproducible builds
+external_components:
+  - source:
+      type: git
+      url: https://github.com/esphome/home-assistant-voice-pe
+      ref: dev
+    components:
+      - voice_kit
+    refresh: 0s
+  - source:
+      type: local
+      path: esphome/components
+    components: [va_client, udp_log]
+
+# va-direct: forward device logs to a UDP sink container on the Pi so they
+# show up in Dozzle alongside the rest of the stack. See voice-pe-logs in
+# home-infra/docker-compose.yml. Skip if the sink isn't running — sendto()
+# fails silently and the device keeps running.
+# va-direct: NTP wall clock for udp_log timestamps. Without this every JSON
+# log line goes out without `time` and Dozzle has to stamp by packet
+# arrival — fine but coarse. SNTP costs near-nothing.
+time:
+  - platform: sntp
+    id: sntp_time
+
+udp_log:
+  host: va.local
+  port: 5140
+  # DEBUG forwarded for now while we're still ironing things out — bump
+  # back to INFO once the device behaves and wifi-amplified spam stops
+  # paying off.
+  level: DEBUG
+  time_id: sntp_time
+
+va_client:
+  id: va
+  # Temporarily enabled to capture ws-gap / downstream-underrun warnings
+  # while chasing an intermittent speaker hiss. Drop back once diagnosed.
+  diagnostics: true
+  url: ${va_url}
+  token: !secret va_device_token
+  microphone: i2s_mics
+  mic_channel: 0
+  # Set from measured mic dumps (MIC_DUMP_DIR on the backend). The mic is clean
+  # — ~30 dB SNR over a -45 dBFS room floor — so this is purely about headroom,
+  # and the loudest thing on this mic is NOT the user: the local wake beep and
+  # the reply's AEC leak (~10x, see CLAUDE.md) both land around -8 dBFS RMS.
+  # ×4 was calibrated on a dump that happened to contain no reply echo and drove
+  # both of those into 0 dBFS clipping, feeding OpenAI a distorted copy of its
+  # own voice mid-reply — exactly what breaks VAD and barge-in. ×2 keeps ~6 dB
+  # of headroom over the echo while speech still peaks near -8 dBFS. Do not
+  # raise this without a dump that includes a spoken reply.
+  mic_gain: 2
+  # Write raw PCM16 mono 24kHz into the media resampler. We can't share the
+  # announcement lane with external_media_player — va_client grabs the
+  # resampling speaker on setup and holds it, which prevents the upstream
+  # wake-chime / mute / error sounds (all played via media_player as
+  # announcements) from reaching the i2s output. The media lane is otherwise
+  # unused (no music pipeline configured), so it's effectively ours.
+  speaker: media_resampling_speaker
+  on_phase:
+    # The ring's assistant phase is the core's led_phase(), the single source:
+    # yaml doesn't write voice_assistant_phase after its own actions any more
+    # (those copies raced this deferred handler — the wake path's "waiting
+    # for command" was overwritten one loop later and never actually showed).
+    # Read live, so a stale deferred emit can't paint an old phase.
+    - lambda: |-
+        switch (id(va)->led_phase()) {
+          case va_client::LedPhase::Idle:
+            id(voice_assistant_phase) = ${voice_assist_idle_phase_id};
+            break;
+          case va_client::LedPhase::Waiting:
+            id(voice_assistant_phase) = ${voice_assist_waiting_for_command_phase_id};
+            break;
+          case va_client::LedPhase::Listening:
+            id(voice_assistant_phase) = ${voice_assist_listening_for_command_phase_id};
+            break;
+          case va_client::LedPhase::Thinking:
+            id(voice_assistant_phase) = ${voice_assist_thinking_phase_id};
+            break;
+          case va_client::LedPhase::Replying:
+            id(voice_assistant_phase) = ${voice_assist_replying_phase_id};
+            break;
+        }
+    # A stop's red flash owns the ring for its 800 ms and repaints via
+    # control_leds itself. The core emits `idle` the moment it aborts (and the
+    # bridge's answering idle follows), and both land here deferred, AFTER the
+    # stop handler started the flash — repainting now would cut it short. Any
+    # non-idle phase (a new wake right after the stop) ends the flash instead.
+    - if:
+        condition:
+          lambda: 'return id(va)->led_phase() != va_client::LedPhase::Idle;'
+        then:
+          - script.stop: stop_feedback_flash
+    - if:
+        condition:
+          not:
+            script.is_running: stop_feedback_flash
+        then:
+          - script.execute: control_leds
+    # Arm the "stop" wake word exactly when va_core says there is something
+    # to stop (the assistant audible, or the mic open in a follow-up window)
+    # and disarm it otherwise — a false "stop" must not kill the user's own
+    # fresh utterance. Asked on every phase change; the core answers from its
+    # live state, so the deferred emit can't make it stale.
+    - if:
+        condition:
+          lambda: 'return id(va)->stop_word_armed();'
+        then:
+          - micro_wake_word.enable_model: stop
+        else:
+          - micro_wake_word.disable_model: stop
+  on_repeated_failure:
+    # Backend has been unreachable for N reconnect attempts in a row.
+    # Play the error chime once so the user knows something's wrong —
+    # the LED is already in no_ha_connection (red twinkle) but that's
+    # easy to miss across the room.
+    - script.execute:
+        id: play_sound
+        priority: true
+        # audio_file id is `error_cloud_expired` (no "_sound" suffix),
+        # unlike the other chimes — original yaml inconsistency.
+        sound_file: "error_cloud_expired"
+  on_followup_opened:
+    # Server's request_follow_up tool fired: va_core fires this right after
+    # the reply's PSRAM ring drained (finish_drain_ → FollowupArmed) — there
+    # is NO extra tail wait on the C++ side for the chimed path (the ambient
+    # path's kFollowupOpenDelayMs = 1500 ms guard doesn't apply here). The mic
+    # is NOT yet open — we own the gating, exactly like the wake-word
+    # handler. Play the chime, wait for it to actually finish through the
+    # speaker, then tell va_client to open the mic. This keeps the listening
+    # LED honest (it flips on at the same instant the mic does) and prevents
+    # the chime + reply tail from leaking through the XMOS AEC into the
+    # server VAD.
+    #
+    # The chime is deliberately NOT gated on wake_sound_enabled(): that flag
+    # is the wake-beep knob (realtime.wakeChime). The follow-up chime has its
+    # own server-side knob — the bridge only sends `follow_up {chime:true}`
+    # (and va_core only fires this trigger) when realtime.followUpChime is
+    # enabled, so by the time we're here the admin has already opted in.
+    - script.execute:
+        id: play_sound
+        priority: true
+        sound_file: "wake_word_triggered_sound"
+    - wait_until:
+        condition:
+          not:
+            media_player.is_announcing:
+              id: external_media_player
+        timeout: 2s
+    # i2s_audio_speaker ring tail + room-echo decay. The wake path
+    # gets away with 400 ms because the user speaks right after the
+    # chime and any leaked tail merges into their turn; here the user
+    # typically pauses ~1 s, so a chime tail that survives the XMOS
+    # AEC (~10× leak, see CLAUDE.md) arrives ALONE, server VAD calls
+    # it a turn, and the 900 ms silence that follows commits it —
+    # the user's real answer then lands mid-response. 800 ms lets
+    # the echo decay before the mic opens.
+    - delay: 800ms
+    # Only commit if nothing pre-empted the window while the chime played (a
+    # wake word / stop / button during the chime) — otherwise don't repaint
+    # the LED. The commit's own phase emit re-arms `stop` via on_phase.
+    - if:
+        condition:
+          lambda: 'return id(va)->followup_commit_pending();'
+        then:
+          - lambda: id(va)->commit_followup_mic();
+
+audio_dac:
+  - platform: aic3204
+    id: aic3204_dac
+    i2c_id: internal_i2c
+
+micro_wake_word:
+  id: mww
+  task_stack_in_psram: true
+  microphone:
+    microphone: i2s_mics
+    channels: 1
+    gain_factor: 4
+  stop_after_detection: false
+  models:
+    - model: https://github.com/kahrendt/microWakeWord/releases/download/okay_nabu_20241226.3/okay_nabu.json
+      id: okay_nabu
+    - model: hey_jarvis
+      id: hey_jarvis
+    - model: hey_mycroft
+      id: hey_mycroft
+    - model: https://github.com/kahrendt/microWakeWord/releases/download/stop/stop.json
+      id: stop
+      internal: true
+  vad:
+  on_wake_word_detected:
+    # If the wake word is detected when the device is muted (Possible with the software mute switch): Do nothing
+    - if:
+        condition:
+          switch.is_off: master_mute_switch
+        then:
+          # What this detection means is va_core's wake_action(): "stop" aborts
+          # a turn in progress (ignored with none); any other wake word barges
+          # in over an audible reply, or starts a fresh turn. Asked in
+          # back-to-back nested conditions, so it is one decision.
+          - if:
+              condition:
+                lambda: 'return id(va)->wake_action(${wake_is_stop}) == va_client::WakeAction::Abort;'
+              then:
+                # Cancel anything in flight (reply, follow-up listening, user
+                # STT): send_interrupt() flushes, closes the turn locally and
+                # tells the server to drop the response.
+                - lambda: id(va)->send_interrupt();
+                - speaker.stop:
+                    id: media_resampling_speaker
+                # Red-ring feedback that the stop registered, then repaint to
+                # idle (stop_feedback_flash ends in control_leds after 800 ms;
+                # the core's idle reaches voice_assistant_phase via on_phase).
+                - script.execute: stop_feedback_flash
+                - micro_wake_word.disable_model: stop
+              else:
+                - if:
+                    condition:
+                      lambda: 'return id(va)->wake_action(${wake_is_stop}) == va_client::WakeAction::BargeIn;'
+                    then:
+                      # Barge-in. Drop the queued TTS still sitting in
+                      # va_client's PSRAM ring AND stop the downstream
+                      # resampler so audio cuts immediately. Both are
+                      # needed: speaker.stop alone is undone on the next
+                      # loop() tick, which re-feeds the un-flushed ring
+                      # into the speaker — so the old reply would keep
+                      # playing under the wake chime and then the new
+                      # reply would stack behind it (the "two voices
+                      # overlapping" bug). Flush first so nothing is left
+                      # to re-feed. The server-side cancel is carried by
+                      # start_session()'s `start` message below (the
+                      # bridge cancels the in-flight reply on `start`).
+                      - lambda: 'id(va)->flush_audio_queue();'
+                      # Neutralise the draining old turn so the chime wait
+                      # below can't let finish_drain_ open a stray follow-up
+                      # window before start_session() reopens the mic.
+                      - lambda: 'id(va)->prepare_barge_in();'
+                      - speaker.stop:
+                          id: media_resampling_speaker
+                      # Same wake chime as a fresh session, so the user hears
+                      # that the mic reopened. Skipped when the server
+                      # disabled the wake sound (realtime.wakeChime).
+                      - if:
+                          condition:
+                            lambda: 'return id(va)->wake_sound_enabled();'
+                          then:
+                            - script.execute:
+                                id: play_sound
+                                priority: true
+                                sound_file: "wake_word_triggered_sound"
+                            - wait_until:
+                                condition:
+                                  not:
+                                    media_player.is_announcing:
+                                      id: external_media_player
+                                timeout: 2s
+                            # Downstream ring tail — keep the chime
+                            # off the mic so XMOS AEC doesn't leak it
+                            # back as "Ok, nabu" into the new turn.
+                            - delay: 400ms
+                      # start_session() sends `start`, which the bridge turns
+                      # into "cancel the in-flight reply + go to listening" —
+                      # this single call both barges in and reopens the mic.
+                      - lambda: id(va)->start_session();
+                    else:
+                      - if:
+                          condition:
+                            lambda: 'return id(va)->wake_action(${wake_is_stop}) == va_client::WakeAction::NotConnected;'
+                          then:
+                            # Backend down? Don't pretend to listen. Without
+                            # this guard we'd play the wake chime and stream
+                            # into nothing until the no-speech watchdog closed
+                            # the session — the user has no idea why nothing
+                            # happened. The error chime makes it audible.
+                            - script.execute:
+                                id: play_sound
+                                priority: true
+                                sound_file: "error_cloud_expired"
+                          else:
+                            - if:
+                                condition:
+                                  lambda: 'return id(va)->wake_action(${wake_is_stop}) == va_client::WakeAction::Start;'
+                                then:
+                                  # Regular wake word: play wake chime, start a new session.
+                                  # Stop the TTS playback chain first. The previous turn may
+                                  # still have downstream ring residual (~600 ms) even after
+                                  # the server said phase=idle — the `start` we send next makes
+                                  # the bridge cancel upstream + flush its side, but the local
+                                  # leaf ring buffers it can't reach. Without this stop the
+                                  # tail of the old reply leaks under the wake chime.
+                                  # No-op when there's nothing playing.
+                                  - speaker.stop:
+                                      id: media_resampling_speaker
+                                  - if:
+                                      condition:
+                                        lambda: 'return id(va)->wake_sound_enabled();'
+                                      then:
+                                        - script.execute:
+                                            id: play_sound
+                                            priority: true
+                                            sound_file: "wake_word_triggered_sound"
+                                        # Wait until the chime has actually finished
+                                        # playing through the speaker — a fixed 300ms
+                                        # delay was racing with the ~500ms FLAC and the
+                                        # mic was streaming the chime tail to OpenAI
+                                        # (which transcribed it as "Ok, nabu").
+                                        - wait_until:
+                                            condition:
+                                              not:
+                                                media_player.is_announcing:
+                                                  id: external_media_player
+                                            timeout: 2s
+                                        # Downstream i2s_audio_speaker ring buffer is
+                                        # still draining. 400 ms covers the typical
+                                        # tail (XMOS AEC catches the residual).
+                                        - delay: 400ms
+                                  # The ring follows via on_phase: "waiting for command"
+                                  # until the server hears speech, then "listening".
+                                  - lambda: id(va)->start_session();
+
+select:
+  - platform: template
+    name: "Wake word sensitivity"
+    id: wake_word_sensitivity
+    optimistic: true
+    initial_option: Slightly sensitive
+    restore_value: true
+    entity_category: config
+    options:
+      - Slightly sensitive
+      - Moderately sensitive
+      - Very sensitive
+    on_value:
+      # Sets specific wake word probabilities computed for each particular model
+      # Note probability cutoffs are set as a quantized uint8 value, each comment has the corresponding floating point cutoff
+      # False Accepts per Hour values are tested against all units and channels from the Dinner Party Corpus.
+      # These cutoffs apply only to the specific models included in the firmware: okay_nabu@20241226.3, hey_jarvis@v2, hey_mycroft@v2
+      lambda: |-
+        if (x == "Slightly sensitive") {
+          id(okay_nabu).set_probability_cutoff(217);    // 0.85 -> 0.000 FAPH on DipCo (Manifest's default)
+          id(hey_jarvis).set_probability_cutoff(247);   // 0.97 -> 0.563 FAPH on DipCo (Manifest's default)
+          id(hey_mycroft).set_probability_cutoff(253);  // 0.99 -> 0.567 FAPH on DipCo
+        } else if (x == "Moderately sensitive") {
+          id(okay_nabu).set_probability_cutoff(176);    // 0.69 -> 0.376 FAPH on DipCo
+          id(hey_jarvis).set_probability_cutoff(235);   // 0.92 -> 0.939 FAPH on DipCo
+          id(hey_mycroft).set_probability_cutoff(242);  // 0.95 -> 1.502 FAPH on DipCo (Manifest's default)
+        } else if (x == "Very sensitive") {
+          id(okay_nabu).set_probability_cutoff(143);    // 0.56 -> 0.751 FAPH on DipCo
+          id(hey_jarvis).set_probability_cutoff(212);   // 0.83 -> 1.502 FAPH on DipCo
+          id(hey_mycroft).set_probability_cutoff(237);  // 0.93 -> 1.878 FAPH on DipCo
+        }
+
+button:
+  - platform: factory_reset
+    id: factory_reset_button
+    name: "Factory Reset"
+    entity_category: diagnostic
+    internal: true
+  - platform: restart
+    id: restart_button
+    name: "Restart"
+    entity_category: config
+    disabled_by_default: true
+    icon: "mdi:restart"
+
+debug:
+  update_interval: 5s
+
+# Reports fw_rev so a host-side check can spot a speaker running an older build.
+text_sensor:
+  - platform: template
+    name: Firmware revision
+    id: firmware_revision
+    entity_category: diagnostic
+    lambda: return {"${fw_rev}"};
+    update_interval: 1h
