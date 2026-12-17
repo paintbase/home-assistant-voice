@@ -2,7 +2,7 @@
 
 import re
 from dataclasses import dataclass
-from datetime import datetime
+from datetime import datetime, timedelta
 from random import SystemRandom
 from time import monotonic
 from zoneinfo import ZoneInfo
@@ -90,17 +90,34 @@ SUM = re.compile(
     rf"(?:(?:what is|calculate|how much is) )?({NUMBER}) (plus|\+|minus|-|times|\*) ({NUMBER})"
 )
 CLOCK = re.compile(
-    r"(?:(?:tell me )?(?:what time (?:is it|it is)|what is the (?:current )?time|the time|time)(?: (?:now|right now))?)(?: (?:over )?in ([a-z ]+?))?(?: now| right now)?"
+    # Whisper occasionally transcribes Australian "is it" as "is age".
+    # Allow that only in a complete time question, never in a control command.
+    r"(?:tell me )?(?:what time (?:is (?:it|age)|it is)|what is (?:the )?(?:current )?time|the time|time)"
+    r"(?: (?:now|right now))?(?: (?:over )?in ([a-z ]+?))?(?: now| right now)?"
+)
+DATE = re.compile(
+    r"(?:tell me )?(?:what (?:day|date)(?: (?:is it|is|will it be))?|"
+    r"what is (?:the |today's )?(?:date|day)|the date|today's date)(?: (today|tomorrow|yesterday))?"
+)
+RELATIVE_DAY = re.compile(
+    r"(?:(?:how about|what about|and) )?(today|tomorrow|yesterday)"
 )
 STOP = re.compile(
-    r"(?:stop(?: it| listening| talking)?|never ?mind|cancel|be quiet|quiet|shut up|that is enough)"
+    r"(?:stop(?: it| listening| talking)?|never ?mind|cancel|be quiet|quiet|shut up|"
+    r"that is enough|i (?:wasn't|was not) talking to you)(?: now)?"
 )
-THANKS = r"(?:thanks(?: a lot| so much| very much)?|thank you(?: so much| very much)?|cheers|ta)"
+THANKS = (
+    r"(?:(?:thanks|thank you)(?: a lot| heaps| so much| very much| a bunch| for (?:that|your help|the help))?"
+    r"|cheers|ta|(?:i )?(?:really )?appreciate (?:it|that|your help))"
+)
 DONE = re.compile(
-    rf"(?:(?:yeah|yes|ok|okay|great|perfect|awesome|sweet|cool|alright) )?"
-    rf"(?:(?:no|nope|nah|no need|nothing else|nothing more|all good|we are (?:all )?good|i am (?:all )?good|i am fine|"
-    rf"that is (?:all|it|fine|everything)|that will do|goodbye|bye|good night|goodnight|{THANKS})"
-    rf"(?: |$)){{1,5}}"
+    r"(?:(?:yeah|yes|ok|okay|great|perfect|awesome|sweet|cool|alright|oh) ){0,2}"
+    r"(?:(?:no|nope|nah|no need|nothing else|nothing more|all good|all done|no more|"
+    r"(?:i am|we are) (?:all )?(?:good|right|fine|done|sorted|okay|ok)|"
+    r"that is (?:all(?: good| i need)?|it|fine|everything|perfect|enough)|"
+    r"that (?:will|should) (?:do(?: it)?|be (?:all|it))|not (?:now|right now|today)|"
+    r"i (?:don't|do not) need anything else|goodbye|bye|good night|goodnight|"
+    rf"{THANKS})(?: for now| for today)?(?: mate)?(?: |$)){{1,5}}"
 )
 LIGHT = re.compile(
     r"(?:turn|switch|put) (?:(on|off) )?(?:all )?(?:the )?([a-z0-9 ]+?)(?: (on|off))?"
@@ -140,6 +157,17 @@ def signoff(text):
     if DONE.fullmatch(text):
         return "done"
     return None
+
+
+def explicit_request(text, rooms):
+    """Short, unambiguous requests that don't need an extra model round trip."""
+    return (
+        signoff(text)
+        or SUM.fullmatch(text)
+        or CLOCK.fullmatch(text)
+        or DATE.fullmatch(text)
+        or light_action(text, rooms)
+    )
 
 
 def light_action(request, rooms):
@@ -182,10 +210,6 @@ class Conversation:
 
     def parse(self, text):
         words = clean(text).split()
-        # A thank-you followed by another request is not a sign-off.
-        prefix = re.match(rf"^{THANKS} (\w+) (.+)$", " ".join(words))
-        if prefix and prefix[1] in self.names:
-            words = [prefix[1], *prefix[2].split()]
         addressed = bool(set(words[:1] + words[-1:]) & self.names)
         if (
             len(words) > 1
@@ -197,11 +221,18 @@ class Conversation:
         stripped = without_politeness(" ".join(w for w in words if w not in self.names))
         if signoff(stripped):
             return addressed or bool(self.names.intersection(words)), stripped
+        # Strip thanks only when followed by an actual request. Never turn a
+        # fragment like "thanks for turning on..." into a device command.
+        prefix = re.match(rf"^{THANKS} (.+)$", " ".join(words))
+        if prefix:
+            words = prefix[1].split()
+            addressed |= words[0] in self.names
         if words and words[0] in self.names:
             words.pop(0)
         if words and words[-1] in self.names:
             words.pop()
-        return addressed, without_politeness(" ".join(words))
+        request = re.sub(rf"^{THANKS} ", "", " ".join(words))
+        return addressed, without_politeness(request)
 
     def decision(self, prompt):
         """Smart Listening 0.6.3 supplies the last spoken reply with each follow-up."""
@@ -231,17 +262,19 @@ class Conversation:
             request,
         ):
             return "not" if follow else "no"
-        if (
-            signoff(request)
-            or SUM.fullmatch(request)
-            or CLOCK.fullmatch(request)
-            or light_action(request, self.rooms)
-        ):
+        if explicit_request(request, self.rooms):
             return "followup" if follow else "yes"
         if named and (HOME.match(request) or QUESTION.match(request)):
             return "followup" if follow else "yes"
         if follow and (
             place_for(request) in ZONES
+            or (
+                RELATIVE_DAY.fullmatch(request)
+                and re.search(
+                    r"\b(?:Monday|Tuesday|Wednesday|Thursday|Friday|Saturday|Sunday)\b",
+                    follow[1],
+                )
+            )
             or request in {"double that", "double it", "what is double that"}
         ):
             return "followup"
@@ -279,7 +312,16 @@ class Conversation:
             # chat model fabricate an acknowledgement or choose an entity.
             return None
         clock = CLOCK.fullmatch(request)
-        if clock or (previous.subject == "time" and place_for(request) in ZONES):
+        date = DATE.fullmatch(request)
+        if not date and previous.subject == "date":
+            date = RELATIVE_DAY.fullmatch(request)
+        if date:
+            offset = {"tomorrow": 1, "yesterday": -1}.get(date[1], 0)
+            day = datetime.now().astimezone().date() + timedelta(days=offset)
+            prefix = {-1: "Yesterday was", 0: "It's", 1: "Tomorrow is"}[offset]
+            answer = f"{prefix} {day:%A}, {day.day} {day:%B}."
+            current.subject = "date"
+        elif clock or (previous.subject == "time" and place_for(request) in ZONES):
             place = clock[1] if clock else place_for(request)
             if place and place not in ZONES:
                 self.sessions[key] = Session(last=self.clock(), subject="time")

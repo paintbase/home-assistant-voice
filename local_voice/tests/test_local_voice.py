@@ -33,9 +33,23 @@ def engine():
         "No, I'm fine.",
         "That'll do",
         "That's everything",
+        "That's all for now thanks",
+        "No, Nova, that's all good.",
+        "I'm right thanks.",
+        "Nah, all good mate.",
+        "Thanks heaps!",
+        "Thanks, Nova. That’ll be all.",
+        "Thank you, Novah, appreciate it.",
+        "Thank you so much, that's perfect.",
+        "No thanks, I’m sorted.",
+        "No, not right now, cheers.",
+        "Thanks for your help Nova.",
+        "I don't need anything else.",
     ],
 )
 async def test_end(engine, text):
+    prompt = f'Assistant said: "Done. Anything else?"\nNew speech: "{text}"\n\nA voice assistant just replied ...'
+    assert engine.decision(prompt) == "followup"
     await engine.answer("Nova what's six plus seven?", "desk")
     result = await engine.answer(text, "desk")
     assert result.text in CLOSINGS
@@ -120,8 +134,59 @@ async def test_window_rotation_and_isolation(engine):
 @pytest.mark.asyncio
 async def test_time_followup(engine):
     await engine.answer("Nova, what's the time?", "desk")
+    assert ":" in (await engine.answer("Nova, what time is age?", "desk")).text
     assert (
         "in China." in (await engine.answer("What time is it in China?", "desk")).text
     )
     assert "in Beijing." in (await engine.answer("And in Beijing?", "desk")).text
     engine.model.assert_not_called()
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize(
+    "text",
+    [
+        "Thanks, can you tell me the time?",
+        "Thanks Nova, what is the time?",
+        "Nova, thank you. What time is it?",
+        "Thank you so much, what's the time now?",
+    ],
+)
+async def test_gratitude_before_a_second_request(engine, text):
+    assert (await engine.answer(text, "desk")).text.startswith("It's ")
+    engine.model.assert_not_called()
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize("word", ["date", "day"])
+async def test_date_followup(engine, word):
+    today = await engine.answer(f"Nova, what's the {word} today?", "desk")
+    assert today.text.startswith("It's ")
+    assert (
+        engine.decision(
+            f'Assistant said: "{today.text}"\nNew speech: "What about tomorrow?"\n\nA voice assistant just replied ...'
+        )
+        == "followup"
+    )
+    assert (await engine.answer("What about tomorrow?", "desk")).text.startswith(
+        "Tomorrow is "
+    )
+    engine.model.assert_not_called()
+
+
+@pytest.mark.asyncio
+async def test_model_response_is_spoken_once(engine):
+    from local_voice.server import LocalModel
+
+    engine.model = LocalModel(None, "test")
+    engine.model.chat = AsyncMock(
+        side_effect=[
+            "UN SUPPORTED",
+            "Unsupported.",
+            "Paris. Is there anything else I can help you with?",
+        ]
+    )
+    assert await engine.answer("What is my thermostat set to?", "desk") is None
+    assert await engine.answer("Is it raining?", "desk") is None
+    answer = await engine.answer("What's the capital of France?", "desk")
+    assert answer.text.startswith("Paris. ") and answer.text.count("?") == 1

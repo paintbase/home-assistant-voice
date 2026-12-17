@@ -5,10 +5,21 @@ A small English-language conversation service for [Smart Listening 0.6.3](../ups
 ## Behaviour
 
 - A named request can start a conversation. In speech mode, Smart Listening checks for a name or an active follow-up before sending a request here. The button and typed Assist sessions already indicate intent and can skip this check.
-- Clocks, basic arithmetic, explicit room lights and sign-offs use local rules. Home Assistant resolves room lights through its normal exposed-entity permissions. The service never calls device APIs. Room names must be listed explicitly.
+- Clocks, calendar dates, basic arithmetic, explicit room lights and sign-offs use local rules. Home Assistant resolves room lights through its normal exposed-entity permissions. The service never calls device APIs. Room names must be listed explicitly.
 - The invitation varies, using each phrase once before reshuffling. A thank-you or a complete decline gets a short farewell. Smart Listening supplies the last reply to the classifier, which rejects nameless follow-ups after that farewell. “Stop” and “Never mind” close silently.
 - Unclear speech and general questions go to an existing [local Ollama](https://github.com/ollama/ollama) model. The model has no home-control tools. Unhandled controls use Smart Listening’s backup agent via a Wyoming error, which can show up as a warning. The backup gets the original text. Commands outside the local rules may need phrasing that the built-in assistant recognises.
 - Per-device context lasts up to 60 seconds from the reply. Speaker playback can consume some of that time. The app keeps one turn in memory and writes no transcripts. Home Assistant and the model host have their own logging settings.
+
+## Design choices
+
+| Project reviewed | What applies here |
+| --- | --- |
+| [Smart Listening](../upstream/smart-listening/) | Keep name checks, echo filtering and the follow-up deadline on Home Assistant. Recognise complete sign-offs such as “Thanks heaps” locally. “Thanks, can you tell me the time?” still contains a request. |
+| [Voice Incubator](../upstream/voice-incubator/) | Handle frequent questions before calling a language model. Keep the existing satellite and speaker routing. The Incubator stack is experimental. |
+| [JARVIS AIO](https://github.com/sam3gp8/jarvis-aio) | Its broader vision, memory and dashboard features would add another assistant stack. None is needed for deciding whether to continue a short exchange. |
+| [Home Assistant local voice options](https://www.home-assistant.io/voice_control/voice_remote_local_assistant/) | Keep Whisper for open-ended speech. A closed set of sentences limits follow-up questions. The text service can run separately from speech recognition. |
+
+The service uses its own English rules and the Wyoming library. Native timers and the built-in fallback return their own wording. They bypass the invitation formatter. A missing first word is a capture problem. The classifier deliberately does not infer an address from a bare device command when the conversation has ended.
 
 ## Run
 

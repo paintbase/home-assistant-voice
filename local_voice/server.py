@@ -6,6 +6,7 @@ import contextlib
 import ipaddress
 import json
 import logging
+import re
 from uuid import uuid4
 
 import aiohttp
@@ -85,9 +86,16 @@ class LocalModel:
             ]
         messages.append({"role": "user", "content": text})
         reply = await self.chat(messages)
-        if not reply or "UNSUPPORTED" in reply.upper():
+        if not reply or re.fullmatch(r"\W*un[\W_]*supported\W*", reply, re.IGNORECASE):
             return None
-        return reply
+        # Enforce a single invitation even when the model adds a stock sign-off.
+        reply = re.sub(
+            r"(?i)\s*(?:is there anything else(?: i can (?:help (?:you )?with|do for you))?"
+            r"|(?:can i help (?:you )?with |do you need )?anything else|what else can i do for you)\?\s*$",
+            "",
+            reply,
+        ).strip()
+        return reply or None
 
 
 class Service:
