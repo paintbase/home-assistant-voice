@@ -1,0 +1,12 @@
+# Full bridge tests use Python 3.14 and Home Assistant's bundled httpx2.
+-r requirements.txt
+pytest==9.2.0
+pytest-asyncio==1.5.0
+homeassistant==2026.12.2
+hassil==3.13.1
+gazetteer-matcher==1.2.0
+aiohasupervisor==0.11.0
+mutagen==1.48.1
+ha-ffmpeg==3.2.2
+pyspeex-noise==1.0.2
+pymicro-vad==1.0.1

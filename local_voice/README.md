@@ -1,0 +1,39 @@
+# Local Voice
+
+A small English-language conversation service for [Smart Listening 0.6.3](../upstream/smart-listening/). Home Assistant sends text to the service over [Wyoming](https://www.home-assistant.io/integrations/wyoming/). The existing speech recognition, timers, audio output and satellite firmware stay in place.
+
+## Behaviour
+
+- A named request can start a conversation. In speech mode, Smart Listening checks for a name or an active follow-up before sending a request here. The button and typed Assist sessions already indicate intent and can skip this check.
+- Clocks, basic arithmetic, explicit room lights and sign-offs use local rules. Home Assistant resolves room lights through its normal exposed-entity permissions. The service never calls device APIs. Room names must be listed explicitly.
+- The invitation varies, using each phrase once before reshuffling. A thank-you or a complete decline gets a short farewell. Smart Listening supplies the last reply to the classifier, which rejects nameless follow-ups after that farewell. “Stop” and “Never mind” close silently.
+- Unclear speech and general questions go to an existing [local Ollama](https://github.com/ollama/ollama) model. The model has no home-control tools. Unhandled controls use Smart Listening’s backup agent via a Wyoming error, which can show up as a warning. The backup gets the original text. Commands outside the local rules may need phrasing that the built-in assistant recognises.
+- Per-device context lasts up to 60 seconds from the reply. Speaker playback can consume some of that time. The app keeps one turn in memory and writes no transcripts. Home Assistant and the model host have their own logging settings.
+
+## Run
+
+Use Python 3.13 or newer and an existing local Ollama instance on loopback port 11434. Install a local model before starting. The default is `qwen2.5:7b`. Run from the repository root, substituting trusted private addresses, assistant spellings and exact Home Assistant areas.
+
+```sh
+python3 -m venv local_voice/.venv
+local_voice/.venv/bin/python -m pip install -r local_voice/requirements.txt
+local_voice/.venv/bin/python -m local_voice.server \
+  --bind "$VOICE_HOST" --ha "$HOME_ASSISTANT_HOST" \
+  --names 'Nova,Novah' --rooms 'Study,Kitchen'
+```
+
+Both addresses default to loopback. Use only on a trusted LAN. The listeners restrict clients to these two addresses and use plaintext without a password. Keep the ports private. The service host must be awake and reachable. A sleeping model host may cause timeouts and interrupt follow-ups.
+
+1. Add the server under **Settings → Devices & services → Wyoming Protocol → Add service** on TCP port 11436.
+2. In **Smart Listening**, select **Local Voice** as the conversation agent and **Home Assistant** as backup. Use the same names you passed above. Use a 12-second agent timeout.
+3. Select the OpenAI-compatible classifier, use `http://<voice-host>:11437/v1` and the local model name. Leave the API key empty. Keep device timers enabled. The classifier implements the Smart Listening prompt format, not a general chat API.
+4. Set the follow-up window to 60 seconds. Disable **Keep listening after every answer**. The satellite’s Smart Listening speech detector starts subsequent runs. Forced listening can reopen the microphone after a farewell.
+5. Keep the pipeline conversation agent set to **Smart Listening**. Disable **Prefer handling commands locally** on this pipeline so nameless room speech goes through the name and follow-up checks.
+
+For rollback, restore the previous agent, classifier URL and listening options in Smart Listening before removing the Wyoming entry and stopping the service. The original speech pipeline and voice provider are independent of this server.
+
+## Verification
+
+Run the service tests with `python -m pytest local_voice/tests`. The bridge test requires a Home Assistant test environment and uses a loopback socket with a mock device handler. See [test dependencies](requirements-test.txt). The core service also runs without Home Assistant installed.
+
+Test the physical satellite separately. Say “Nova, what time is it?”, wait for the reply, then ask “What time is it in China?” without a name. End with “No, Nova, all good.” Verify that another nameless question is ignored, a new named request is accepted and the reply plays only in the intended room. Check a follow-up near the deadline using the Assist timestamps. A typed request cannot check microphone pickup, the chime or the speaker.

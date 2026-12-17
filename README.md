@@ -2,6 +2,8 @@
 
 Development repository for Home Assistant voice automation, self-hosted voice services, and Voice Preview Edition firmware. A normal Git clone includes the imported source, and changes to it are tracked in this repository.
 
+[Local Voice](local_voice/) handles common requests, varied follow-up questions and sign-offs through Smart Listening and Wyoming. Its setup guide includes a 60-second conversation window, private network settings and silent tests.
+
 | Source | Where to start |
 | --- | --- |
 | [Official Voice PE firmware](upstream/voice-pe-firmware/) | `home-assistant-voice.yaml` for the device configuration and `esphome/components/voice_kit/` for the hardware component. |
