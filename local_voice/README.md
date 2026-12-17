@@ -37,7 +37,7 @@ local_voice/.venv/bin/python -m local_voice.server \
 Both addresses default to loopback. Use only on a trusted LAN. The listeners restrict clients to these two addresses and use plaintext without a password. Keep the ports private. The service host must be awake and reachable. A sleeping model host may cause timeouts and interrupt follow-ups.
 
 1. Add the server under **Settings → Devices & services → Wyoming Protocol → Add service** on TCP port 11436.
-2. In **Smart Listening**, select **Local Voice** as the conversation agent and **Home Assistant** as backup. Use the same names you passed above. Use a 12-second agent timeout.
+2. In **Smart Listening**, select **Local Voice** as the conversation agent and **Home Assistant** as backup. Use the same names in the same order as `--names`. The assistant introduces itself using the first name. Add alternate spellings only when you hear the speech recogniser getting the name wrong. Use a 12-second agent timeout.
 3. Select the OpenAI-compatible classifier, use `http://<voice-host>:11437/v1` and the local model name. Leave the API key empty. Keep device timers enabled. The classifier implements the Smart Listening prompt format, not a general chat API.
 4. Set the follow-up window to 60 seconds. Disable **Keep listening after every answer**. The satellite’s Smart Listening speech detector starts subsequent runs. Forced listening can reopen the microphone after a farewell.
 5. Keep the pipeline conversation agent set to **Smart Listening**. Disable **Prefer handling commands locally** on this pipeline so nameless room speech goes through the name and follow-up checks.

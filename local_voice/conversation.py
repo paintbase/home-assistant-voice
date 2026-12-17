@@ -89,6 +89,10 @@ NUMBER = r"(?:\d{1,6}|" + "|".join(NUMBERS) + ")"
 SUM = re.compile(
     rf"(?:(?:what is|calculate|how much is) )?({NUMBER}) (plus|\+|minus|-|times|\*) ({NUMBER})"
 )
+IDENTITY = re.compile(
+    r"(?:what is your name|who are you|tell me your name|what (?:do|should|can) i call you|"
+    r"what are you called|remind me (?:of )?your name)"
+)
 CLOCK = re.compile(
     # Whisper occasionally transcribes Australian "is it" as "is age".
     # Allow that only in a complete time question, never in a control command.
@@ -198,6 +202,7 @@ def explicit_request(text, rooms):
     return (
         signoff(text)
         or SUM.fullmatch(text)
+        or IDENTITY.fullmatch(text)
         or CLOCK.fullmatch(text)
         or DATE.fullmatch(text)
         or light_action(text, rooms)
@@ -234,7 +239,11 @@ class Session:
 
 class Conversation:
     def __init__(self, names, rooms, model, clock=monotonic):
-        self.names = {clean(n) for n in names if clean(n)}
+        names = [n.strip() for n in names if clean(n)]
+        if not names:
+            raise ValueError("Provide at least one assistant name.")
+        self.display_name = names[0]
+        self.names = {clean(n) for n in names}
         self.rooms = {clean(r): r.strip() for r in rooms if clean(r)}
         self.model = model
         self.clock = clock
@@ -291,7 +300,11 @@ class Conversation:
             return "not"
         text = match[1] if match else follow[2]
         named, request = self.parse(text)
-        if not request or clean(text) in {clean(s) for s in INVITES + CLOSINGS}:
+        if (
+            not request
+            or (named and request == "i am")
+            or clean(text) in {clean(s) for s in INVITES + CLOSINGS}
+        ):
             return "not" if follow else "no"
         if follow and clean(text) == clean(follow[1]):
             return "not"
@@ -363,7 +376,9 @@ class Conversation:
         date = DATE.fullmatch(request)
         if not date and previous.subject == "date":
             date = RELATIVE_DAY.fullmatch(request)
-        if leave_timer:
+        if IDENTITY.fullmatch(request):
+            answer = f"I'm {self.display_name}."
+        elif leave_timer:
             # Keep a negative instruction away from both the model and backup.
             answer = "Okay, I'll leave the timer alone."
         elif date:

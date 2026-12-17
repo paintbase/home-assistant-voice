@@ -16,7 +16,7 @@ from wyoming.error import Error
 from wyoming.event import async_read_event, async_write_event
 from wyoming.info import Attribution, Describe, Info, IntentModel, IntentProgram
 
-from .conversation import Conversation
+from .conversation import Conversation, clean
 
 SOURCE = Attribution(
     "Home Assistant Voice", "https://github.com/paintbase/home-assistant-voice"
@@ -50,9 +50,12 @@ SYSTEM = (
 
 
 class LocalModel:
-    def __init__(self, session, model):
+    def __init__(self, session, model, assistant_name=None):
         self.session = session
         self.model = model
+        self.system = (
+            f"Your name is {assistant_name}. {SYSTEM}" if assistant_name else SYSTEM
+        )
 
     async def chat(self, messages, classification=False):
         options = {
@@ -78,7 +81,7 @@ class LocalModel:
             return None
 
     async def __call__(self, text, previous):
-        messages = [{"role": "system", "content": SYSTEM}]
+        messages = [{"role": "system", "content": self.system}]
         if previous:
             messages += [
                 {"role": "user", "content": previous[0]},
@@ -209,10 +212,13 @@ async def main():
     host = str(args.bind)
     logging.getLogger("aiohttp.server").setLevel(logging.CRITICAL)
     async with aiohttp.ClientSession(timeout=aiohttp.ClientTimeout(total=9)) as session:
+        names = [name.strip() for name in args.names.split(",") if clean(name)]
+        if not names:
+            parser.error("Provide at least one assistant name.")
         engine = Conversation(
-            args.names.split(","),
+            names,
             args.rooms.split(","),
-            LocalModel(session, args.model),
+            LocalModel(session, args.model, names[0]),
         )
         service = Service(engine, {host, str(args.ha)})
         runner = web.AppRunner(service.app(), access_log=None)

@@ -201,10 +201,29 @@ async def test_date_followup(engine, word):
 
 
 @pytest.mark.asyncio
+@pytest.mark.parametrize(
+    "text",
+    ["Nova, what's your name?", "Novah, who are you?", "What should I call you, Nova?"],
+)
+async def test_primary_name(engine, text):
+    assert (
+        engine.decision(f'Transcript: "{text}"\n\nA smart speaker overheard ...')
+        == "yes"
+    )
+    result = await engine.answer(text, "desk")
+    assert result.text.startswith("I'm Nova.")
+    assert (
+        engine.decision('Transcript: "I’m Novah."\n\nA smart speaker overheard ...')
+        == "no"
+    )
+    engine.model.assert_not_called()
+
+
+@pytest.mark.asyncio
 async def test_model_response_is_spoken_once(engine):
     from local_voice.server import LocalModel
 
-    engine.model = LocalModel(None, "test")
+    engine.model = LocalModel(None, "test", "Nova")
     engine.model.chat = AsyncMock(
         side_effect=[
             "UN SUPPORTED",
@@ -215,4 +234,7 @@ async def test_model_response_is_spoken_once(engine):
     assert await engine.answer("What is my thermostat set to?", "desk") is None
     assert await engine.answer("Is it raining?", "desk") is None
     answer = await engine.answer("What's the capital of France?", "desk")
+    assert engine.model.chat.await_args.args[0][0]["content"].startswith(
+        "Your name is Nova."
+    )
     assert answer.text.startswith("Paris. ") and answer.text.count("?") == 1
