@@ -46,6 +46,14 @@ Both addresses default to loopback. Use only on a trusted LAN. The listeners res
 
 For rollback, restore the previous agent, classifier URL and listening options in Smart Listening before removing the Wyoming entry and stopping the service. The original speech pipeline and voice provider are independent of this server.
 
+## Optional room speaker
+
+[The announcement script](announcement.yaml) queues a command chime and a spoken reply on one [Music Assistant player](https://www.home-assistant.io/actions/music_assistant.play_announcement/). Save a separate script per room and replace `media_player.example` with that room’s player. Check any existing speaker groups first. A group may be audible in other rooms.
+
+Send the chime URL in the `url` field on an accepted command, then send the generated speech URL to the same script. Use a single source for each cue. Calling from ESPHome requires permission to perform Home Assistant actions. Keep the two calls independent so speech can arrive while the cue is queued. The script only routes the audio sent to it. Disable duplicate output on the satellite separately if necessary.
+
+When the answer arrives within 750 ms, the script asks Music Assistant to play the chime and reply together. For a longer wait the chime plays first. An idle script receiving just a reply plays it directly. The example assumes one conversation per player and a reachable chime URL. For offline playback, serve the audio locally and update the URL in both the script and the sender. The silent test uses an isolated Home Assistant instance and a simulated player.
+
 ## Verification
 
 Run the service tests with `python -m pytest local_voice/tests`. The bridge test requires a Home Assistant test environment and uses a loopback socket with a mock device handler. See [test dependencies](requirements-test.txt). The core service also runs without Home Assistant installed.

@@ -89,6 +89,8 @@ NUMBER = r"(?:\d{1,6}|" + "|".join(NUMBERS) + ")"
 SUM = re.compile(
     rf"(?:(?:what is|calculate|how much is) )?({NUMBER}) (plus|\+|minus|-|times|\*) ({NUMBER})"
 )
+DOUBLE = re.compile(r"(?:(?:what is|you) )?double (?:that|it)(?: for me)?")
+PREVIOUS_SUM = re.compile(r"^That['’]s -?\d+\.(?: |$)")
 IDENTITY = re.compile(
     r"(?:what is your name|who are you|tell me your name|what (?:do|should|can) i call you|"
     r"what are you called|remind me (?:of )?your name)"
@@ -362,6 +364,17 @@ class Conversation:
             return "not" if follow else "no"
         if follow and clean(text) == clean(follow[1]):
             return "not"
+        if follow and not named and request in {"that", "it"}:
+            # A clipped pronoun doesn't say what operation the speaker wants.
+            return "followup" if PREVIOUS_SUM.match(follow[1]) else "not"
+        if (
+            follow
+            and not named
+            and re.fullmatch(r"\s*\w+(?:,\s*\w+){2,}[.!]?\s*", text)
+            and not signoff(request)
+        ):
+            # An unrelated list of words is not a request.
+            return "not"
         if match and not named:
             return "no"
         # Reject third-person talk and reported commands. Leave ambiguous cases to the local model.
@@ -393,7 +406,7 @@ class Conversation:
                     follow[1],
                 )
             )
-            or request in {"double that", "double it", "what is double that"}
+            or DOUBLE.fullmatch(request)
         ):
             return "followup"
         return None
@@ -494,11 +507,13 @@ class Conversation:
                 else x * y
             )
             answer = f"That's {current.result}."
-        elif previous.result is not None and request in (
-            "double it",
-            "double that",
-            "what is double that",
-        ):
+        elif previous.result is not None and request in {"that", "it"}:
+            # Keep the last number for a retry without extending its lifetime.
+            return Handled(
+                text=f"I only heard '{request}'. Could you repeat the question?",
+                continue_conversation=False,
+            )
+        elif previous.result is not None and DOUBLE.fullmatch(request):
             current.result = 2 * previous.result
             answer = f"That's {current.result}."
         else:

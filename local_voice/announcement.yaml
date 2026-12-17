@@ -1,0 +1,35 @@
+alias: Local voice announcement
+description: Combine the chime and a quick answer in one Music Assistant announcement. Play the chime separately for slow answers.
+mode: queued
+max: 4
+fields:
+  url:
+    description: Audio URL for the command chime or spoken reply.
+    required: true
+    selector:
+      text:
+variables:
+  chime: https://raw.githubusercontent.com/esphome/home-assistant-voice-pe/26.9.0/sounds/wake_word_triggered.flac
+  combine: >-
+    {{ url != chime and this.state == 'on'
+       and as_timestamp(now()) - as_timestamp(this.attributes.last_triggered, 0) < 0.75 }}
+sequence:
+  - if:
+      - condition: template
+        value_template: "{{ url == chime }}"
+    then:
+      - wait_template: "{{ state_attr(this.entity_id, 'current') | int(0) > 1 }}"
+        timeout:
+          milliseconds: 750
+      - if:
+          - condition: template
+            value_template: "{{ wait.completed }}"
+        then:
+          - stop: The next queued reply includes the chime.
+  - action: music_assistant.play_announcement
+    target:
+      entity_id: media_player.example
+    data:
+      url: "{{ url }}"
+      use_pre_announce: "{{ combine }}"
+      pre_announce_url: "{{ chime }}"

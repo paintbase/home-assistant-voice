@@ -158,6 +158,33 @@ async def test_window_rotation_and_isolation(engine):
 
 
 @pytest.mark.asyncio
+async def test_clipped_arithmetic_followup(engine):
+    now = 1
+    engine.clock = lambda: now
+
+    def decide(last, text):
+        return engine.decision(
+            f'Assistant said: "{last}"\nNew speech: "{text}"\n\nA voice assistant just replied ...'
+        )
+
+    first = await engine.answer("Nova, what's six plus seven?", "desk")
+    assert decide(first.text, "That.") == "followup"
+    assert decide("Done. Anything else?", "that") == "not"
+    assert decide(first.text, "Apple, banana, carrot.") == "not"
+    assert decide(first.text, "No, thanks, mate.") == "followup"
+    now += 15
+    retry = await engine.answer("That.", "desk")
+    assert "repeat" in retry.text and "26" not in retry.text
+    assert engine.sessions["desk"].last == 1
+    assert decide(retry.text, "That.") == "not"
+    assert decide(retry.text, "Can you double that please?") == "followup"
+    answer = await engine.answer("You double that please.", "desk")
+    assert answer.text.startswith("That's 26.")
+    assert (await engine.answer("All good.", "desk")).text in CLOSINGS
+    engine.model.assert_not_called()
+
+
+@pytest.mark.asyncio
 async def test_time_followup(engine):
     await engine.answer("Nova, what's the time?", "desk")
     assert ":" in (await engine.answer("Nova, what time is age?", "desk")).text
@@ -283,11 +310,15 @@ async def test_model_response_is_spoken_once(engine):
         side_effect=[
             "UN SUPPORTED",
             "Unsupported.",
+            "Unsupport.",
+            "UN_SUPPORT! Anything else?",
             "Paris. Is there anything else I can help you with?",
         ]
     )
     assert await engine.answer("What is my thermostat set to?", "desk") is None
     assert await engine.answer("Is it raining?", "desk") is None
+    assert await engine.answer("What is the weather?", "desk") is None
+    assert await engine.answer("Is the door shut?", "desk") is None
     answer = await engine.answer("What's the capital of France?", "desk")
     assert engine.model.chat.await_args.args[0][0]["content"].startswith(
         "Your name is Nova."

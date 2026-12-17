@@ -89,7 +89,7 @@ class LocalModel:
             ]
         messages.append({"role": "user", "content": text})
         reply = await self.chat(messages)
-        if not reply or re.fullmatch(r"\W*un[\W_]*supported\W*", reply, re.IGNORECASE):
+        if not reply:
             return None
         # Enforce a single invitation even when the model adds a stock sign-off.
         reply = re.sub(
@@ -98,6 +98,10 @@ class LocalModel:
             "",
             reply,
         ).strip()
+        # Some models truncate the fallback marker or append an invitation.
+        # Never read the marker aloud, even when wrapped in punctuation.
+        if re.fullmatch(r"[\W_]*un[\W_]*support(?:ed)?[\W_]*", reply, re.IGNORECASE):
+            return None
         return reply or None
 
 
