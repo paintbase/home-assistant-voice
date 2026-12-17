@@ -6,7 +6,33 @@ from unittest.mock import AsyncMock
 import pytest
 from wyoming.intent import Intent
 
-from local_voice.conversation import CLOSINGS, INVITES, Conversation
+from local_voice.conversation import CLOSINGS, INVITES, Conversation, timer_action
+
+
+@pytest.mark.parametrize(
+    ("text", "action"),
+    [
+        ("start a 30 second timer", "start"),
+        ("set a timer for five minutes", "start"),
+        ("pause the timer", "pause"),
+        ("resume my timer", "resume"),
+        ("add two minutes to my timer", "add"),
+        ("take five minutes off the timer", "remove"),
+        ("cancel my timer", "cancel"),
+        ("how much time is left on my timer", "status"),
+        ("don't cancel my timer", "other"),
+        ("do not pause my timers", "other"),
+        ("wait a minute", "other"),
+        ("what is a timer", "other"),
+        ("how long is a day", "other"),
+        ("tell me when the pasta timer goes off", None),
+        ("set a pasta timer for ten minutes", None),
+        ("i said cancel my timer yesterday", None),
+        ("remind me in five minutes", None),
+    ],
+)
+def test_timer_classifier(text, action):
+    assert timer_action(text) == action
 
 
 @pytest.fixture

@@ -128,6 +128,40 @@ HOME = re.compile(
 QUESTION = re.compile(
     r"(?:what|how|where|which|when|why|who|tell me|is it|and in|how about|double that|what about)\b"
 )
+TIMER_DURATION = rf"(?:{NUMBER}|a|an|thirty|forty|fifty|sixty|ninety)[ -](?:hours?|minutes?|seconds?)"
+TIMER_TARGET = r"(?:(?:a|the|my) )?timer"
+TIMER_COMMANDS = {
+    "start": re.compile(
+        rf"(?:(?:set|start) (?:a |an )?)?(?:timer for {TIMER_DURATION}|{TIMER_DURATION} timer)"
+    ),
+    "pause": re.compile(rf"pause {TIMER_TARGET}"),
+    "resume": re.compile(rf"(?:resume|unpause) {TIMER_TARGET}"),
+    "cancel": re.compile(rf"(?:stop|cancel|delete) {TIMER_TARGET}"),
+    "add": re.compile(rf"add {TIMER_DURATION} to {TIMER_TARGET}"),
+    "remove": re.compile(
+        rf"(?:take|remove) {TIMER_DURATION} (?:off|from) {TIMER_TARGET}"
+    ),
+    "status": re.compile(
+        rf"(?:how much time|how long)(?: is)? left on {TIMER_TARGET}|what is {TIMER_TARGET} at"
+    ),
+}
+TIMER_NEGATION = re.compile(r"\b(?:don't|dont|do not|never|not|shouldn't|should not)\b")
+NEGATIVE_TIMER_REQUEST = re.compile(
+    r"(?:don't|dont|do not|never) (?:cancel|stop|pause|resume|start|set|delete|change) (?:.+ )?timers?"
+)
+
+
+def timer_action(request):
+    """Classify only clear timer phrases. Smart Listening owns duration and execution."""
+    if TIMER_NEGATION.search(request) or re.fullmatch(
+        r"(?:wait (?:a|one) (?:minute|second)|what is (?:a|an) timer|how long is (?:a|an) \w+)",
+        request,
+    ):
+        return "other"
+    return next(
+        (action for action, rule in TIMER_COMMANDS.items() if rule.fullmatch(request)),
+        None,
+    )
 
 
 def clean(text):
@@ -236,6 +270,13 @@ class Conversation:
 
     def decision(self, prompt):
         """Smart Listening 0.6.3 supplies the last spoken reply with each follow-up."""
+        timer = re.fullmatch(
+            r'Request: "([^\n]*)"\n\nA voice assistant in a family home was asked the request below\..*',
+            prompt,
+            re.DOTALL,
+        )
+        if timer:
+            return timer_action(without_politeness(clean(timer[1])))
         match = re.fullmatch(
             r'Transcript: "([^\n]*)"\n\nA smart speaker overheard .*', prompt, re.DOTALL
         )
@@ -245,7 +286,7 @@ class Conversation:
             re.DOTALL,
         )
         if not (match or follow):
-            return None  # e.g. the timer classifier
+            return None
         if follow and follow[1].strip() in CLOSINGS:
             return "not"
         text = match[1] if match else follow[2]
@@ -262,7 +303,11 @@ class Conversation:
             request,
         ):
             return "not" if follow else "no"
-        if explicit_request(request, self.rooms):
+        if (
+            explicit_request(request, self.rooms)
+            or timer_action(request) in TIMER_COMMANDS
+            or NEGATIVE_TIMER_REQUEST.fullmatch(request)
+        ):
             return "followup" if follow else "yes"
         if named and (HOME.match(request) or QUESTION.match(request)):
             return "followup" if follow else "yes"
@@ -307,7 +352,10 @@ class Conversation:
                 entities=[Entity("domain", "light"), Entity("area", area)],
                 text=f"Done. {next(self.invites)}",
             )
-        if HOME.match(request):
+        leave_timer = bool(
+            re.search(r"\btimers?\b", request) and TIMER_NEGATION.search(request)
+        )
+        if HOME.match(request) and not leave_timer:
             # Native Home Assistant is configured as the local backup. Never let a
             # chat model fabricate an acknowledgement or choose an entity.
             return None
@@ -315,7 +363,10 @@ class Conversation:
         date = DATE.fullmatch(request)
         if not date and previous.subject == "date":
             date = RELATIVE_DAY.fullmatch(request)
-        if date:
+        if leave_timer:
+            # Keep a negative instruction away from both the model and backup.
+            answer = "Okay, I'll leave the timer alone."
+        elif date:
             offset = {"tomorrow": 1, "yesterday": -1}.get(date[1], 0)
             day = datetime.now().astimezone().date() + timedelta(days=offset)
             prefix = {-1: "Yesterday was", 0: "It's", 1: "Tomorrow is"}[offset]

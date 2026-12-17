@@ -121,5 +121,24 @@ async def test_bridge(monkeypatch):
             assert not record["answer"]
             engine.model.assert_not_called()
             assert handler.await_count == 1
+            # Exercise the real integration's timer prompt, parser and native intent.
+            handler.reset_mock()
+            result, record = await room.say("Nova, set a timer for five minutes.")
+            assert record["answered_by"] == "timers"
+            assert "five minutes" in slc._speech(result) or "5 minutes" in slc._speech(
+                result
+            )
+            assert handler.await_count == 1
+            assert handler.await_args.args[2] == intent.INTENT_START_TIMER
+            assert handler.await_args.args[3] == {"minutes": {"value": 5}}
+            result, _ = await room.say("Nova, please don't cancel my timer.")
+            assert "leave the timer alone" in slc._speech(result)
+            assert handler.await_count == 1
+            assert (await agent._classifier.timer_action("wait a minute"))[
+                "best"
+            ] == "other"
+            result, _ = await room.say("No, thanks heaps!")
+            assert slc._speech(result) in CLOSINGS
+            engine.model.chat.assert_not_called()
     finally:
         await runner.cleanup()
