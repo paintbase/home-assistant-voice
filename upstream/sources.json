@@ -24,6 +24,12 @@
     "tree": "b1ddea8c425b077ce523cbddca0c6bf5eda2542b"
   },
   {
+    "path": "upstream/smart-listening",
+    "repository": "https://github.com/mike-nott/smart-listening.git",
+    "commit": "a8d198f6a535e8ff61160652266bc019b4eba9f2",
+    "tree": "45cf77c2b5a54f3812304e20d299f253148788fc"
+  },
+  {
     "path": "upstream/voice-incubator",
     "repository": "https://github.com/OHF-Voice/voice-incubator.git",
     "commit": "29203d88e4be6e478915a0b1c1de64f8399db497",
