@@ -123,7 +123,7 @@ DONE = re.compile(
     r"i (?:don't|do not) need anything else|goodbye|bye|good night|goodnight|"
     rf"{THANKS})(?: for now| for today)?(?: mate)?(?: |$)){{1,5}}"
 )
-LIGHT = re.compile(
+POWER = re.compile(
     r"(?:turn|switch|put) (?:(on|off) )?(?:all )?(?:the )?([a-z0-9 ]+?)(?: (on|off))?"
 )
 HOME = re.compile(
@@ -209,9 +209,42 @@ def explicit_request(text, rooms):
     )
 
 
+AC_NAMES = (
+    "air conditioner",
+    "air-conditioner",
+    "air conditioning",
+    "air con",
+    "air-con",
+    "aircon",
+    "ac",
+    "a c",
+)
+
+
+def ac_action(request, rooms):
+    """Match only a complete on/off request for one configured air conditioner."""
+    match = POWER.fullmatch(request)
+    if not rooms or not match:
+        return None
+    before, target, after = match.groups()
+    if bool(before) == bool(after) or " all " in request:
+        return None
+    for noun in AC_NAMES:
+        if target == noun:
+            return before or after, None
+        for room, label in rooms.items():
+            if target in (
+                f"{room} {noun}",
+                f"{noun} in the {room}",
+                f"{noun} in {room}",
+            ):
+                return before or after, label
+    return None
+
+
 def light_action(request, rooms):
     """Only issue explicit area-scoped light actions. Never guess a missing target."""
-    match = LIGHT.fullmatch(request)
+    match = POWER.fullmatch(request)
     if not match:
         return None
     before, target, after = match.groups()
@@ -235,16 +268,18 @@ class Session:
     subject: str = ""
     result: int | None = None
     previous: tuple[str, str] | None = None
+    pending_ac: str | None = None
 
 
 class Conversation:
-    def __init__(self, names, rooms, model, clock=monotonic):
+    def __init__(self, names, rooms, model, clock=monotonic, *, ac_rooms=()):
         names = [n.strip() for n in names if clean(n)]
         if not names:
             raise ValueError("Provide at least one assistant name.")
         self.display_name = names[0]
         self.names = {clean(n) for n in names}
         self.rooms = {clean(r): r.strip() for r in rooms if clean(r)}
+        self.ac_rooms = {clean(r): r.strip() for r in ac_rooms if clean(r)}
         self.model = model
         self.clock = clock
         self.sessions = {}
@@ -253,6 +288,15 @@ class Conversation:
 
     def parse(self, text):
         words = clean(text).split()
+        # Speech recognition can join background speech and a new greeting.
+        # Never use a trailing greeting to authorise the preceding sentence.
+        last = clean(re.split(r"[.?!]+\s+", text.strip())[-1]).split()
+        if (
+            len(last) == 2
+            and last[0] in {"hi", "hello", "hey"}
+            and last[1] in self.names
+        ):
+            return True, "hello"
         addressed = bool(set(words[:1] + words[-1:]) & self.names)
         if (
             len(words) > 1
@@ -276,6 +320,16 @@ class Conversation:
             words.pop()
         request = re.sub(rf"^{THANKS} ", "", " ".join(words))
         return addressed, without_politeness(request)
+
+    def ac_prompt(self, state):
+        rooms = list(self.ac_rooms.values())
+        choices = (
+            f"{', '.join(rooms[:-1])} or {rooms[-1]}" if len(rooms) > 1 else rooms[0]
+        )
+        return f"Which air conditioner should I turn {state}, {choices}?"
+
+    def ac_room(self, request):
+        return self.ac_rooms.get(request.removeprefix("in ").removeprefix("the "))
 
     def decision(self, prompt):
         """Smart Listening 0.6.3 supplies the last spoken reply with each follow-up."""
@@ -318,6 +372,8 @@ class Conversation:
             return "not" if follow else "no"
         if (
             explicit_request(request, self.rooms)
+            or (named and request == "hello")
+            or ac_action(request, self.ac_rooms)
             or timer_action(request) in TIMER_COMMANDS
             or NEGATIVE_TIMER_REQUEST.fullmatch(request)
         ):
@@ -326,6 +382,10 @@ class Conversation:
             return "followup" if follow else "yes"
         if follow and (
             place_for(request) in ZONES
+            or (
+                self.ac_room(request)
+                and follow[1] in (self.ac_prompt("on"), self.ac_prompt("off"))
+            )
             or (
                 RELATIVE_DAY.fullmatch(request)
                 and re.search(
@@ -355,8 +415,28 @@ class Conversation:
             )
         previous = self.sessions.get(key, Session())
         current = Session()
-        if not request:
+        if not request or request == "hello":
+            self.sessions.pop(key, None)
             return Handled(text="How can I help?", continue_conversation=False)
+        ac = ac_action(request, self.ac_rooms)
+        if previous.pending_ac and (selected := self.ac_room(request)):
+            ac = previous.pending_ac, selected
+        # Do not carry a pending action through unrelated or unsupported speech.
+        previous.pending_ac = None
+        if ac:
+            state, room = ac
+            if not room:
+                self.sessions[key] = Session(last=self.clock(), pending_ac=state)
+                return Handled(text=self.ac_prompt(state), continue_conversation=False)
+            self.sessions[key] = Session(last=self.clock())
+            return Intent(
+                name="HassTurnOn" if state == "on" else "HassTurnOff",
+                entities=[
+                    Entity("domain", "climate"),
+                    Entity("name", f"{room} Air Conditioner"),
+                ],
+                text=f"Done. {next(self.invites)}",
+            )
         if action := light_action(request, self.rooms):
             state, area = action
             self.sessions[key] = Session(last=self.clock())

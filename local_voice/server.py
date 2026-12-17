@@ -203,6 +203,11 @@ async def main():
     parser.add_argument("--ha", type=ipaddress.IPv4Address, default="127.0.0.1")
     parser.add_argument("--names", required=True)
     parser.add_argument("--rooms", default="")
+    parser.add_argument(
+        "--ac-rooms",
+        default="",
+        help="Rooms with an exposed climate entity named '<room> Air Conditioner'",
+    )
     parser.add_argument("--model", default="qwen2.5:7b")
     parser.add_argument("--wyoming-port", type=int, default=11436)
     parser.add_argument("--classifier-port", type=int, default=11437)
@@ -219,6 +224,7 @@ async def main():
             names,
             args.rooms.split(","),
             LocalModel(session, args.model, names[0]),
+            ac_rooms=args.ac_rooms.split(","),
         )
         service = Service(engine, {host, str(args.ha)})
         runner = web.AppRunner(service.app(), access_log=None)

@@ -34,6 +34,8 @@ local_voice/.venv/bin/python -m local_voice.server \
   --names 'Nova,Novah' --rooms 'Study,Kitchen'
 ```
 
+Optional `--ac-rooms 'Study,Den'` enables on/off requests for exposed climate entities named “Study Air Conditioner” and “Den Air Conditioner”. Use unique names. A request without a room prompts for one. The choice is valid for the next turn on the same device within 60 seconds. A sign-off cancels it. Home Assistant resolves the target and checks voice access.
+
 Both addresses default to loopback. Use only on a trusted LAN. The listeners restrict clients to these two addresses and use plaintext without a password. Keep the ports private. The service host must be awake and reachable. A sleeping model host may cause timeouts and interrupt follow-ups.
 
 1. Add the server under **Settings → Devices & services → Wyoming Protocol → Add service** on TCP port 11436.

@@ -220,6 +220,61 @@ async def test_primary_name(engine, text):
 
 
 @pytest.mark.asyncio
+async def test_greeting_after_other_speech(engine):
+    text = "What was that sound? Hi Nova."
+    assert (
+        engine.decision(f'Transcript: "{text}"\n\nA smart speaker overheard ...')
+        == "yes"
+    )
+    assert (await engine.answer(text, "desk")).text == "How can I help?"
+    assert (
+        await engine.answer("Turn off the study lights. Hello Novah.", "desk")
+    ).text == "How can I help?"
+    engine.model.assert_not_called()
+
+
+@pytest.mark.asyncio
+async def test_ac_selection_scope_and_expiry():
+    now = 0
+    engine = Conversation(
+        ["Nova"],
+        [],
+        AsyncMock(return_value="No action."),
+        lambda: now,
+        ac_rooms=["Study", "Den"],
+    )
+    direct = await engine.answer("Nova turn the den air con on", "desk")
+    assert (
+        direct.name == "HassTurnOn"
+        and direct.entities[1].value == "Den Air Conditioner"
+    )
+    for text in (
+        "Stop",
+        "All good",
+        "Never mind",
+        "What time is it?",
+        "Something else",
+        "Turn off the lights",
+    ):
+        q = await engine.answer("Nova, turn off the AC", "desk")
+        assert q.text.endswith("Study or Den?")
+        assert not isinstance(await engine.answer("Study", "other"), Intent)
+        await engine.answer(text, "desk")
+        assert not isinstance(await engine.answer("Study", "desk"), Intent)
+    await engine.answer("Nova turn on the aircon", "desk")
+    now = 61
+    assert not isinstance(await engine.answer("Den", "desk"), Intent)
+    for text in (
+        "Don't turn off the AC",
+        "Turn off all air conditioners",
+        "Switch the den AC off and lock the door",
+        "Turn off the lounge AC",
+        "Turn on the AC off",
+    ):
+        assert not isinstance(await engine.answer(text, "desk"), Intent)
+
+
+@pytest.mark.asyncio
 async def test_model_response_is_spoken_once(engine):
     from local_voice.server import LocalModel
 

@@ -33,7 +33,10 @@ from test_followups import Room, slc
 @pytest.mark.asyncio
 async def test_bridge(monkeypatch):
     engine = Conversation(
-        ["Nova", "Novah"], ["Study"], AsyncMock(return_value="General answer.")
+        ["Nova", "Novah"],
+        ["Study"],
+        AsyncMock(return_value="General answer."),
+        ac_rooms=["Study", "Den"],
     )
     engine.model.model = "fake"
     service = Service(engine, {"127.0.0.1"})
@@ -139,6 +142,28 @@ async def test_bridge(monkeypatch):
             ] == "other"
             result, _ = await room.say("No, thanks heaps!")
             assert slc._speech(result) in CLOSINGS
+            handler.reset_mock()
+            result, record = await room.say(
+                "Hey Novah, can you turn off the air conditioner?"
+            )
+            question = slc._speech(result)
+            assert (
+                record["answer"]
+                and question == "Which air conditioner should I turn off, Study or Den?"
+            )
+            handler.assert_not_called()
+            result, record = await room.say("The study, please.")
+            assert record["reason"] == "follow-up" and slc._speech(result).endswith(
+                INVITES
+            )
+            assert handler.await_count == 1
+            name, slots = handler.await_args.args[2:4]
+            assert name == "HassTurnOff"
+            valid = intent.ServiceIntentHandler(
+                name, "homeassistant", "turn_off"
+            ).async_validate_slots(slots)
+            assert valid["domain"]["value"] == ["climate"]
+            assert valid["name"]["value"] == "Study Air Conditioner"
             engine.model.chat.assert_not_called()
     finally:
         await runner.cleanup()
